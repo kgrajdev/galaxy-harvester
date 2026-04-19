@@ -79,7 +79,7 @@ export class GameScene extends Scene {
     }
 
     renderPlanets() {
-        const HIT_PADDING = 6;
+        let planetGlow: Phaser.FX.Glow;
 
         this.state.planets.forEach(planet => {
 
@@ -116,38 +116,45 @@ export class GameScene extends Scene {
                     .disableInteractive();
             }
 
-            // ✅ SINGLE interactive setup
-            base.setInteractive(
-                new Phaser.Geom.Circle(
-                    0,
-                    0,
-                    (planet.radius + HIT_PADDING) / planet.scale
-                ),
-                Phaser.Geom.Circle.Contains
-            ).setInteractive({ useHandCursor: true });
-
-            // === EVENTS ===
-            base.on('pointerdown', () => this.onPlanetClicked(planet));
-
-            base.on('pointerover', () => this.onPlanetHover(base, planet));
-
-            base.on('pointerout', () => this.onPlanetOut(base, planet));
-
-            // ✅ LABEL (disable input!)
-            const planetNameLabel = this.add.text(
+            // === INTERACTION LABEL ===
+            const label = this.add.text(
                 planet.x,
-                planet.y + planet.radius + 10,
+                planet.y,
                 planet.name,
-                { fontSize: '12px' }
+                {
+                    fontFamily: 'KenneySpace',
+                    fontSize: '15px',
+                    color: '#ffffff',
+                    fontStyle: 'bold',
+                    padding: { x: 8, y: 4 },
+                    backgroundColor: 'rgba(0,0,0,0.6)'
+                }
             )
                 .setOrigin(0.5)
-                .setDepth(2)
-                .disableInteractive();
+                .setDepth(10)
+                .setInteractive({ useHandCursor: true });
+
+            // === EVENTS ===
+            label.on('pointerdown', () => this.onPlanetClicked(planet));
+
+            label.on('pointerover', () => {
+                label.setStyle({
+                    backgroundColor: 'rgba(255,255,255,0.2)'
+                });
+                planetGlow = base.postFX.addGlow(0xffffff, 5, 0, false);
+            });
+
+            label.on('pointerout', () => {
+                label.setStyle({
+                    backgroundColor: 'rgba(0,0,0,0.6)'
+                });
+                base.postFX.remove(planetGlow);
+            });
 
             // highlight base
             if (planet.id === this.state.basePlanetId) {
-                base.setTint(0x00ff00);
-                planetNameLabel.setStyle({
+                // base.setTint(0x00ff00);
+                label.setStyle({
                     color: this.colors.get('themeErrorDark')
                 });
             }

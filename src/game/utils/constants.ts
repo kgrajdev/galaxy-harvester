@@ -91,7 +91,6 @@ export const NAME_SUFFIXES = [
     'ion','us','ar','ix','on','eth','era','yx','ax','or',
     'ael','um','is','an','oth','en','ira','ax','ul','os',
 ];
-export const NAME_NUMERALS = ['I','II','III','IV','V','VII','IX','XI','XIV','Prime','Majoris','Minoris'];
 
 export const SAVE_KEY = 'galaxy_harvester_game';
 
