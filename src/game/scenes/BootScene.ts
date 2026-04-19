@@ -1,0 +1,74 @@
+import {Scene} from "phaser";
+import {fadeOutScene} from "../utils/scene-switcher";
+import SaveSystem from "../systems/SaveSystem";
+
+
+export class BootScene extends Scene {
+
+    constructor() {
+        super('BootScene');
+    }
+
+    preload() {
+        const { width, height } = this.cameras.main;
+
+        // Background bar (static)
+        const progressBox = this.add.graphics();
+        progressBox.fillStyle(0x222222, 0.8);
+        progressBox.fillRect(width / 4, height / 2 - 25, width / 2, 50);
+
+        // Progress bar (dynamic)
+        const progressBar = this.add.graphics();
+
+        // --- Event Listeners ---
+        this.load.on('progress', (value: number) => {
+            progressBar.clear();
+            progressBar.fillStyle(0xffffff, 1);
+            progressBar.fillRect(width / 4 + 10, height / 2 - 15, (width / 2 - 20) * value, 30);
+            // percentText.setText(`${Math.floor(value * 100)}%`);
+        });
+
+        this.load.on('complete', () => {
+            progressBar.destroy();
+            progressBox.destroy();
+        });
+
+        // preload font
+        this.load.font('KenneySpace', 'assets/font/Kenney_Space.ttf');
+
+        // preload audio
+        this.load.audio('selectSound', 'assets/audio/toggle_001.ogg');
+        this.load.audio('selectBackSound', 'assets/audio/toggle_002.ogg');
+        this.load.audio('selectErrorSound', 'assets/audio/error_002.ogg');
+        this.load.audio('achievementUnlockedSound', 'assets/audio/maximize_001.ogg');
+        this.load.audio('backgroundSound', 'assets/audio/Space_Cadet.ogg');
+
+        // preload planet image components
+        for (let idx = 0; idx <= 10; idx++) {
+            // const id = idx.toString().padStart(2, '0');
+            this.load.image(`planet${idx}`,`assets/planet/planet${idx}.png`);
+            this.load.image(`noise${idx}`,`assets/planet/noise${idx}.png`);
+            this.load.image(`light${idx}`,`assets/planet/light${idx}.png`);
+        }
+        // preload other imagery
+        this.load.image('preload-bg', 'assets/game-harvester-logo.jpg');
+    }
+
+    create(): void {
+        const saveSystem = new SaveSystem();
+        const gameState = saveSystem.load();
+        if (!saveSystem.isLocalStorageAvailable()) return;
+        this.registry.set('gameState', gameState);
+
+        const width = this.scale.width;
+        const height = this.scale.height;
+
+        this.add.image(width/2, height/2, 'preload-bg').setOrigin(0.5).setScale(1).setDepth(1);
+
+        this.time.delayedCall(1000, this.loadMainMenuScene, [], this);
+    }
+    loadMainMenuScene(){
+        fadeOutScene('MainMenuScene', this)
+    }
+
+}
