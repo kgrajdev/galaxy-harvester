@@ -1,7 +1,7 @@
 import {
     PLANET_LAYERS,
     NAME_PREFIXES,
-    NAME_SUFFIXES
+    NAME_SUFFIXES, RESOURCE_TYPES
 } from '../utils/constants';
 
 export function generatePlanetData(gameWidth: number, gameHeight: number) {
@@ -42,7 +42,7 @@ export function generatePlanetData(gameWidth: number, gameHeight: number) {
         baseIndex,
         noiseIndex,
         lightIndex,
-        resources: null,
+        resources: generatePlanetResources(),
         owned: false,
     };
 }
@@ -51,4 +51,20 @@ export function generatePlanetName() {
     const prefix = Phaser.Utils.Array.GetRandom(NAME_PREFIXES);
     const suffix = Phaser.Utils.Array.GetRandom(NAME_SUFFIXES);
     return `${prefix}${suffix}`;
+}
+
+export function generatePlanetResources() {
+    const count = Phaser.Math.Between(1, RESOURCE_TYPES.length);
+
+    // copy -> don't mutate original
+    const pool = [...RESOURCE_TYPES];
+    const result = [];
+
+    for (let i = 0; i < count; i++) {
+        const index = Phaser.Math.Between(0, pool.length - 1);
+        result.push(pool[index]);
+        pool.splice(index, 1); // ensures no duplicates
+    }
+
+    return result;
 }

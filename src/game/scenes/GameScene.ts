@@ -12,6 +12,8 @@ import {
 } from "../utils/constants";
 import ColorScheme from "../utils/color-theme";
 import {createStarfield, openScene} from "../utils/helpers";
+import StationPlacementSystem from "../systems/StationPlacementSystem";
+import {getStationScale} from "../utils/scale";
 
 export class GameScene extends Scene {
     soundManager: SoundManager;
@@ -22,8 +24,7 @@ export class GameScene extends Scene {
     menuButton: Phaser.GameObjects.Text;
 
     hoverRing!: Phaser.GameObjects.Arc;
-    selectedPlanetId: string | null = null;
-
+    stationPlacement!: StationPlacementSystem;
     constructor() {
         super('GameScene');
     }
@@ -56,6 +57,7 @@ export class GameScene extends Scene {
         }
 
         this.renderPlanets();
+        this.renderStation();
 
         this.menuButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Menu', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
@@ -80,6 +82,14 @@ export class GameScene extends Scene {
             .setStrokeStyle(2, 0xffffaa)
             .setAlpha(0)
             .setDepth(10);
+
+        this.stationPlacement = new StationPlacementSystem(
+            this,
+            this.state,
+            () => this.saveSystem.save(this.state),
+            (x, y) => this.isValidStationPosition(x, y)
+        );
+        this.stationPlacement.enable();
     }
 
     renderPlanets() {
@@ -155,49 +165,49 @@ export class GameScene extends Scene {
                 base.postFX.remove(planetGlow);
             });
 
-            // highlight base
-            if (planet.id === this.state.basePlanetId) {
-                // base.setTint(0x00ff00);
-                label.setStyle({
-                    color: this.colors.get('themeErrorDark')
-                });
-            }
         });
     }
+    renderStation() {
+        if (!this.state.station) return;
 
-    onPlanetHover(base: Phaser.GameObjects.Image, planet: any) {
-        base.setTint(0xffffaa);
-
-        this.hoverRing
-            .setPosition(planet.x, planet.y)
-            .setRadius(planet.radius + 4)
-            .setAlpha(1);
+        this.add.image(
+            this.state.station.x,
+            this.state.station.y,
+            this.state.station.texture
+        )
+            .setDepth(5)
+            .setScale(getStationScale(this));
     }
 
-    onPlanetOut(base: Phaser.GameObjects.Image, planet: any) {
-        if (planet.id !== this.selectedPlanetId) {
-            base.clearTint();
-        }
-
-        this.hoverRing.setAlpha(0);
-    }
     onPlanetClicked(planet: any) {
+        console.log(planet)
+        // display planet details?
+    }
+    isValidStationPosition(x: number, y: number): boolean {
+        const { width, height } = this.scale;
 
-        // if base planet has not been set, set it now
-        if (!this.state.basePlanetId) {
-            if (this.state.money >= 2000) {
-                this.state.money -= 2000;
-                this.state.basePlanetId = planet.id;
-                planet.owned = true;
+        // 1. safe bounds
+        const insideBounds =
+            x > PLANET_SPACING_EDGE_PADDING &&
+            x < width - PLANET_SPACING_EDGE_PADDING &&
+            y > PLANET_SPACING_EDGE_PADDING &&
+            y < height - PLANET_SPACING_EDGE_PADDING;
 
-                this.saveSystem.save(this.state);
+        if (!insideBounds) return false;
 
-                this.scene.restart(); // quick refresh
-            }
-            return;
+        // 2. avoid planets
+        for (const planet of this.state.planets) {
+            const dx = x - planet.x;
+            const dy = y - planet.y;
+
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            const minDistance =
+                planet.radius + PLANET_SPACING_MIN_GAP + 40; // extra buffer
+
+            if (distance < minDistance) return false;
         }
 
-        // 🚀 next step: ships
+        return true;
     }
-
 }
