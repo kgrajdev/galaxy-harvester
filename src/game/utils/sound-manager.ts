@@ -9,8 +9,7 @@ export default class SoundManager {
     gameState: GameState;
 
     clickSound!: Phaser.Sound.BaseSound;
-    bgMusic!: Phaser.Sound.BaseSound;
-
+    bgMusic!: Phaser.Sound.WebAudioSound | Phaser.Sound.HTML5AudioSound;
     saveSystem = new SaveSystem();
 
     private constructor(scene: Phaser.Scene, gameState: GameState) {
@@ -19,10 +18,11 @@ export default class SoundManager {
 
         this.clickSound = this.scene.sound.add('selectSound');
 
-        this.bgMusic = this.scene.sound.get('bgMusic') || this.scene.sound.add('bgMusic', {
-            loop: true,
-            volume: this.gameState.gameSettings.bgMusicVolume
-        });
+        this.bgMusic = (this.scene.sound.get('bgMusic') as Phaser.Sound.WebAudioSound)
+            || this.scene.sound.add('bgMusic', {
+                loop: true,
+                volume: this.gameState.gameSettings.bgMusicVolume
+            }) as Phaser.Sound.WebAudioSound;
     }
 
     static getInstance(scene: Phaser.Scene, gameState: GameState) {
@@ -63,5 +63,21 @@ export default class SoundManager {
     setSoundEffectsEnabled(on: boolean) {
         this.gameState.gameSettings.isSoundEffectsOn = on;
         this.saveSystem.save(this.gameState);
+    }
+
+    setMusicVolume(volume: number) {
+        const clamped = Phaser.Math.Clamp(volume, 0, 1);
+
+        this.gameState.gameSettings.bgMusicVolume = clamped;
+
+        if (this.bgMusic) {
+            this.bgMusic.volume = clamped;
+        }
+
+        this.saveSystem.save(this.gameState);
+    }
+
+    getMusicVolume() {
+        return this.gameState.gameSettings.bgMusicVolume;
     }
 }
