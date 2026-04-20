@@ -51,6 +51,16 @@ export class BootScene extends Scene {
             this.load.image(`noise${idx}`,`assets/planet/noise${idx}.png`);
             this.load.image(`light${idx}`,`assets/planet/light${idx}.png`);
         }
+        // preload ships images
+        this.load.image('ship-scout', 'assets/ship/scout.png');
+        this.load.image('ship-interceptor', 'assets/ship/interceptor.png');
+        this.load.image('ship-harvester', 'assets/ship/harvester.png');
+        this.load.image('ship-freighter', 'assets/ship/freighter.png');
+        // preload station images
+        this.load.image('station-1', 'assets/ship/spaceStation_1.png');
+        this.load.image('station-2', 'assets/ship/spaceStation_2.png');
+        this.load.image('station-3', 'assets/ship/spaceStation_3.png');
+
         // preload other imagery
         this.load.image('preload-bg', 'assets/game-harvester-logo.jpg');
     }

@@ -13,3 +13,11 @@ export function getScale(scene: Phaser.Scene) {
     // Choose the smaller to preserve aspect ratio
     return Math.min(scaleX, scaleY);
 }
+
+export function getStationScale(scene: Phaser.Scene) {
+    const isMobile = scene.scale.width < 600;
+    const SCALE_MIN = isMobile ? 0.05 : 0.15;
+    const SCALE_MAX = isMobile ? 0.15 : 0.25;
+    return Phaser.Math.FloatBetween(SCALE_MIN, SCALE_MAX);
+
+}

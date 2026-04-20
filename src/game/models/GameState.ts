@@ -3,13 +3,17 @@ type GameSettings = {
     isBgMusicOn: boolean;
     isSoundEffectsOn: boolean;
 };
-
+export type Station = {
+    id: string;
+    x: number;
+    y: number;
+    texture: string;
+};
 export default class GameState {
     money: number = 0;
     planets: any[] = [];
     ships: any[] = [];
-    basePlanetId: string | null = null;
-
+    station: Station | null = null;
     gameSettings: GameSettings = {
         bgMusicVolume: 0.5,
         isBgMusicOn: true,
