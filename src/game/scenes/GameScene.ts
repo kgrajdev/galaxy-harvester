@@ -1,5 +1,5 @@
 import { Scene } from "phaser";
-import {fadeInScene, fadeOutScene} from "../utils/scene-switcher";
+import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
 import GameState from "../models/GameState";
 import { generateMap } from "../systems/GalaxyGenerator";
@@ -11,6 +11,7 @@ import {
     PLANET_SPACING_MIN_GAP
 } from "../utils/constants";
 import ColorScheme from "../utils/color-theme";
+import {createStarfield, openScene} from "../utils/helpers";
 
 export class GameScene extends Scene {
     soundManager: SoundManager;
@@ -30,10 +31,13 @@ export class GameScene extends Scene {
     create(): void {
         const {gameWidth, gameHeight} = fadeInScene(this);
         this.input.setTopOnly(true);
-        this.soundManager = SoundManager.init(this);
-        this.soundManager.playBackgroundMusic();
 
         this.state = this.registry.get('gameState');
+
+        // ======== INITIALISE BACKGROUND MUSIC
+        this.state = this.registry.get('gameState');
+        this.soundManager = SoundManager.getInstance(this, this.state);
+        this.soundManager.playBackgroundMusic();
 
         // ✅ Generate once only
         if (this.state.planets.length === 0) {
@@ -58,8 +62,8 @@ export class GameScene extends Scene {
             .setInteractive({useHandCursor: true})
             .setDepth(1000)
             .on('pointerdown', () => {
-                this.soundManager.playsSelectSound();
-                this.openScene('MainMenuScene');
+                this.soundManager.playClickSound();
+                openScene('MainMenuScene', this);
             })
             .on('pointerover', () => {
                 this.menuButton.setStyle({
@@ -71,7 +75,7 @@ export class GameScene extends Scene {
                 })
             });
 
-        this.createStarfield(gameWidth, gameHeight);
+        createStarfield(this, gameWidth, gameHeight);
         this.hoverRing = this.add.circle(0, 0, 10)
             .setStrokeStyle(2, 0xffffaa)
             .setAlpha(0)
@@ -196,33 +200,4 @@ export class GameScene extends Scene {
         // 🚀 next step: ships
     }
 
-    private openScene(sceneName: string) {
-        fadeOutScene(sceneName, this);
-    }
-
-    createStarfield(width: number, height: number) {
-        const STAR_COUNT = 120;
-
-        for (let i = 0; i < STAR_COUNT; i++) {
-            const x = Phaser.Math.Between(0, width);
-            const y = Phaser.Math.Between(0, height);
-
-            const size = Phaser.Math.FloatBetween(1, 2.5);
-            const alpha = Phaser.Math.FloatBetween(0.3, 1);
-
-            const star = this.add.circle(x, y, size, 0xffffff)
-                .setAlpha(alpha)
-                .setDepth(0);
-
-            // ✨ twinkle animation
-            this.tweens.add({
-                targets: star,
-                alpha: Phaser.Math.FloatBetween(0.2, 1),
-                duration: Phaser.Math.Between(1000, 3000),
-                yoyo: true,
-                repeat: -1,
-                delay: Phaser.Math.Between(0, 2000),
-            });
-        }
-    }
 }

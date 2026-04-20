@@ -1,9 +1,10 @@
 import {Scene} from "phaser";
-import {fadeOutScene, fadeInScene} from "../utils/scene-switcher";
+import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
 import ColorScheme from "../utils/color-theme";
-import {MAIN_MENU_ITEM_STYLES} from "../utils/constants";
 import SaveSystem from "../systems/SaveSystem";
+import {getScale} from "../utils/scale";
+import {openScene} from "../utils/helpers";
 
 export class MainMenuScene extends Scene {
     soundManager: SoundManager;
@@ -19,25 +20,30 @@ export class MainMenuScene extends Scene {
 
     create(): void {
         const {gameWidth, gameHeight} = fadeInScene(this);
-        this.soundManager = SoundManager.init(this);
-        this.soundManager.playBackgroundMusic();
+
         const saveSystem = new SaveSystem();
         const hasSave = saveSystem.doesGameSaveExist();
 
+        const state = hasSave ? saveSystem.load() : saveSystem.createNew();
+        this.registry.set('gameState', state);
+
+        this.soundManager = SoundManager.getInstance(this, state!);
+        this.soundManager.playBackgroundMusic();
+
         // ==== START
-        this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', MAIN_MENU_ITEM_STYLES)
+        this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', {fontFamily: 'KenneySpace', align: 'center', fontSize: `${Math.round(30 * getScale(this))}px`, color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setInteractive({useHandCursor: true})
             .setDepth(1000)
             .on('pointerdown', () => {
-                this.soundManager.playsSelectSound();
+                this.soundManager.playClickSound();
 
                 saveSystem.hardReset();
 
                 const newState = saveSystem.createNew();
                 this.registry.set('gameState', newState);
 
-                this.openScene('GameScene');
+                openScene('GameScene', this);
             })
             .on('pointerover', () => {
                 this.startButton.setStyle({
@@ -49,7 +55,7 @@ export class MainMenuScene extends Scene {
                 })
             });
 
-        this.resumeButton = this.add.text(gameWidth/2, gameHeight/2.3, 'Resume Game', MAIN_MENU_ITEM_STYLES)
+        this.resumeButton = this.add.text(gameWidth/2, this.startButton.y+66*getScale(this), 'Resume Game', {fontFamily: 'KenneySpace', align: 'center', fontSize: `${Math.round(30 * getScale(this))}px`, color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setDepth(1000)
             .setAlpha(hasSave ? 1 : 0.25);
@@ -58,12 +64,12 @@ export class MainMenuScene extends Scene {
             this.resumeButton
                 .setInteractive({ useHandCursor: true })
                 .on('pointerdown', () => {
-                    this.soundManager.playsSelectSound();
+                    this.soundManager.playClickSound();
 
                     const state = saveSystem.load();
                     this.registry.set('gameState', state);
 
-                    this.openScene('GameScene');
+                    openScene('GameScene', this);
                 })
                 .on('pointerover', () => {
                     this.resumeButton.setStyle({
@@ -78,13 +84,13 @@ export class MainMenuScene extends Scene {
         }
 
         // ==== SETTINGS
-        this.settingsButton = this.add.text(gameWidth/2, gameHeight/2.6, 'Settings', MAIN_MENU_ITEM_STYLES)
+        this.settingsButton = this.add.text(gameWidth/2, this.resumeButton.y+66*getScale(this), 'Settings', {fontFamily: 'KenneySpace', align: 'center', fontSize: `${Math.round(30 * getScale(this))}px`, color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setInteractive({useHandCursor: true})
             .setDepth(1000)
             .on('pointerdown', () => {
-                this.soundManager.playsSelectSound();
-                this.openScene('SettingsScene');
+                this.soundManager.playClickSound();
+                openScene('SettingsScene', this);
             })
             .on('pointerover', () => {
                 this.settingsButton.setStyle({
@@ -98,10 +104,6 @@ export class MainMenuScene extends Scene {
         
 
 
-    }
-
-    private openScene(sceneName: string) {
-        fadeOutScene(sceneName, this);
     }
     
 }

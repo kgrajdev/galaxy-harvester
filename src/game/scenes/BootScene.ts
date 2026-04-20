@@ -1,6 +1,7 @@
 import {Scene} from "phaser";
 import {fadeOutScene} from "../utils/scene-switcher";
 import SaveSystem from "../systems/SaveSystem";
+import {getScale} from "../utils/scale";
 
 
 export class BootScene extends Scene {
@@ -41,7 +42,7 @@ export class BootScene extends Scene {
         this.load.audio('selectBackSound', 'assets/audio/toggle_002.ogg');
         this.load.audio('selectErrorSound', 'assets/audio/error_002.ogg');
         this.load.audio('achievementUnlockedSound', 'assets/audio/maximize_001.ogg');
-        this.load.audio('backgroundSound', 'assets/audio/Space_Cadet.ogg');
+        this.load.audio('bgMusic', 'assets/audio/Space_Cadet.ogg');
 
         // preload planet image components
         for (let idx = 0; idx <= 10; idx++) {
@@ -60,10 +61,11 @@ export class BootScene extends Scene {
         if (!saveSystem.isLocalStorageAvailable()) return;
         this.registry.set('gameState', gameState);
 
-        const width = this.scale.width;
-        const height = this.scale.height;
+        const gameWidth = this.scale.width;
+        const gameHeight = this.scale.height;
 
-        this.add.image(width/2, height/2, 'preload-bg').setOrigin(0.5).setScale(1).setDepth(1);
+
+        this.add.image(gameWidth/2, gameHeight/2, 'preload-bg').setOrigin(0.5).setScale(getScale(this)).setDepth(1);
 
         this.time.delayedCall(1000, this.loadMainMenuScene, [], this);
     }

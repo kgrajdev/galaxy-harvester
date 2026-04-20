@@ -1,80 +1,67 @@
-// utils/sound-manager.ts
 import Phaser from 'phaser';
+import GameState from "../models/GameState";
+import SaveSystem from "../systems/SaveSystem";
 
 export default class SoundManager {
     private static instance: SoundManager;
-    private scene: Phaser.Scene;
 
-    private selectSound!: Phaser.Sound.BaseSound;
-    private selectBackSound!: Phaser.Sound.BaseSound;
-    private selectErrorSound!: Phaser.Sound.BaseSound;
-    private achievementUnlockedSound!: Phaser.Sound.BaseSound;
-    private static backgroundMusic: Phaser.Sound.BaseSound | null = null;
+    scene: Phaser.Scene;
+    gameState: GameState;
 
-    private constructor(scene: Phaser.Scene) {
+    clickSound!: Phaser.Sound.BaseSound;
+    bgMusic!: Phaser.Sound.BaseSound;
+
+    saveSystem = new SaveSystem();
+
+    private constructor(scene: Phaser.Scene, gameState: GameState) {
         this.scene = scene;
-        this.initSounds();
+        this.gameState = gameState;
+
+        this.clickSound = this.scene.sound.add('selectSound');
+
+        this.bgMusic = this.scene.sound.get('bgMusic') || this.scene.sound.add('bgMusic', {
+            loop: true,
+            volume: this.gameState.gameSettings.bgMusicVolume
+        });
     }
 
-    public static init(scene: Phaser.Scene): SoundManager {
+    static getInstance(scene: Phaser.Scene, gameState: GameState) {
         if (!SoundManager.instance) {
-            SoundManager.instance = new SoundManager(scene);
+            SoundManager.instance = new SoundManager(scene, gameState);
+        } else {
+            // update scene reference when switching scenes
+            SoundManager.instance.scene = scene;
         }
         return SoundManager.instance;
     }
 
-    public static getInstance(): SoundManager {
-        if (!SoundManager.instance) {
-            throw new Error('SoundManager has not been initialized. Call SoundManager.init(scene) first.');
-        }
-        return SoundManager.instance;
-    }
-
-    private initSounds() {
-        this.selectSound = this.scene.sound.add('selectSound', { loop: false, volume: 0.33 });
-        this.selectBackSound = this.scene.sound.add('selectBackSound', { loop: false, volume: 0.33 });
-        this.selectErrorSound = this.scene.sound.add('selectErrorSound', { loop: false, volume: 0.33 });
-        this.achievementUnlockedSound = this.scene.sound.add('achievementUnlockedSound', { loop: false, volume: 0.33 });
-
-        if (!SoundManager.backgroundMusic) {
-            SoundManager.backgroundMusic = this.scene.sound.add('backgroundSound', { loop: true, volume: 0.33 });
+    // ===== MUSIC =====
+    playBackgroundMusic() {
+        if (this.gameState.gameSettings.isBgMusicOn && !this.bgMusic.isPlaying) {
+            this.bgMusic.play();
         }
     }
 
-    playBackgroundMusic(): void {
-        if (SoundManager.backgroundMusic && !SoundManager.backgroundMusic.isPlaying) {
-            SoundManager.backgroundMusic.play();
+    setMusicEnabled(on: boolean) {
+        this.gameState.gameSettings.isBgMusicOn = on;
+
+        if (on) {
+            this.playBackgroundMusic();
+        } else {
+            this.bgMusic.stop();
         }
+
+        this.saveSystem.save(this.gameState);
     }
 
-    stopBackgroundMusic(): void {
-        if (SoundManager.backgroundMusic && SoundManager.backgroundMusic.isPlaying) {
-            SoundManager.backgroundMusic.stop();
-        }
+    // ===== SFX =====
+    playClickSound() {
+        if (!this.gameState.gameSettings.isSoundEffectsOn) return;
+        this.clickSound.play();
     }
 
-    playsSelectSound(): void {
-        this.selectSound.play();
-    }
-
-    playSelectBackSound(): void {
-        this.selectBackSound.play();
-    }
-
-    playSelectErrorSound(): void {
-        this.selectErrorSound.play();
-    }
-
-    playAchievementUnlockedSound(): void {
-        this.achievementUnlockedSound.play();
-    }
-    
-
-    muteAll(): void {
-        this.scene.sound.mute = true;
-    }
-
-    unmuteAll(): void {
-        this.scene.sound.mute = false;
+    setSoundEffectsEnabled(on: boolean) {
+        this.gameState.gameSettings.isSoundEffectsOn = on;
+        this.saveSystem.save(this.gameState);
     }
 }
