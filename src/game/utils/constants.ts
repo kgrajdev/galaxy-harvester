@@ -12,8 +12,6 @@ export const PLANET_LAYERS = {
 export const PLANET_COUNT = 6; // planets per map
 
 export const STARTING_MONEY = 5000;
-export const BASE_PLANET_PURCHASE_COST = 2000;
-export const PLANET_PURCHASE_COST_MULTIPLIER = 1.2;
 
 export const RESOURCE_TYPES = [
     { id: 'carbon',    name: 'Carbon',         value: 5 },
@@ -73,13 +71,6 @@ export const UPGRADE_COSTS = {
     speed:   [0, 1000, 2500, 5000],
     storage: [0, 800,  2000, 4500],
     harvest: [0, 600,  1800, 4000],
-};
-
-export const SHIP_STATES = {
-    IDLE: 'idle',
-    TRAVELLING: 'travelling',
-    HARVESTING: 'harvesting',
-    RETURNING: 'returning',
 };
 
 // Planet name generators

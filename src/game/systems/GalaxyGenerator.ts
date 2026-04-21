@@ -1,12 +1,12 @@
 import {generatePlanetData} from "./PlanetGenerator";
 import Planet from "../models/Planet";
-import {PLANET_SPACING_MIN_GAP} from "../utils/constants";
+import {PLANET_COUNT, PLANET_SPACING_MIN_GAP} from "../utils/constants";
 
 export function generateMap(gameWidth: number, gameHeight: number) {
     const planets: any[] = [];
     const MAX_ATTEMPTS = 100;
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < PLANET_COUNT; i++) {
         let attempts = 0;
         let planet;
 
