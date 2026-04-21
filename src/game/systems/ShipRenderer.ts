@@ -31,8 +31,8 @@ export default class ShipRenderer {
             .setDepth(6)
             .setInteractive({ useHandCursor: true });
 
-        const barBg = this.scene.add.rectangle(x, y + 14, 24, 4, 0x000000).setDepth(6);
-        const bar = this.scene.add.rectangle(x - 12, y + 14, 24, 4, 0x00ff00)
+        const barBg = this.scene.add.rectangle(x, y + 14, 24, 5, 0x000000).setDepth(6);
+        const bar = this.scene.add.rectangle(x - 12, y + 14, 24, 5, 0x00ff00)
             .setOrigin(0, 0.5)
             .setScale(0, 1)
             .setDepth(7);

@@ -26,6 +26,7 @@ export class GameScene extends Scene {
 
     colors = new ColorScheme();
     menuButton!: Phaser.GameObjects.Text;
+    moneyText!: Phaser.GameObjects.Text;
 
     stationPlacement!: StationPlacementSystem;
     shipManager!: ShipManager;
@@ -94,6 +95,7 @@ export class GameScene extends Scene {
         this.shipRenderer = new ShipRenderer(this);
 
         this.shipManager = new ShipManager(
+            this.game,
             this.state,
             (id) => this.state.planets.find(p => p.id === id),
             () => this.state.station,
@@ -120,6 +122,20 @@ export class GameScene extends Scene {
             this.spawnStarterShip();
             this.renderShips();
         });
+
+        this.moneyText = this.add.text(this.menuButton.x+this.menuButton.width+50, 25, '', MAIN_MENU_ITEM_STYLES)
+            .setOrigin(0.5)
+            .setDepth(1000);
+
+        this.updateMoneyUI(this.state.money);
+
+        this.game.events.on('moneyChanged', this.updateMoneyUI, this);
+    }
+
+    // ===== UI
+    updateMoneyUI(money: number) {
+        console.log('reacting to notify')
+        this.moneyText.setText(`$${Math.floor(money)}`);
     }
 
     // =============================

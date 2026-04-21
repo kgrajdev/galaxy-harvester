@@ -1,3 +1,4 @@
+
 type GameSettings = {
     bgMusicVolume: number;
     isBgMusicOn: boolean;
@@ -11,6 +12,7 @@ export type Station = {
 };
 export default class GameState {
     money: number = 0;
+
     planets: any[] = [];
     ships: any[] = [];
     station: Station | null = null;

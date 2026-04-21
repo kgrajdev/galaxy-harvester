@@ -1,12 +1,15 @@
 import { Ship } from "../models/Ship";
 import GameState from "../models/GameState";
+import SaveSystem from "./SaveSystem";
 
 export default class ShipManager {
     constructor(
+        private game: Phaser.Game,
         private state: GameState,
         private getPlanetById: (id: string) => any,
         private getStation: () => any,
-        private onStateChange: (ship: Ship) => void
+        private onStateChange: (ship: Ship) => void,
+        private saveSystem = new SaveSystem()
     ) {}
 
     update(time: number) {
@@ -95,11 +98,15 @@ export default class ShipManager {
 
     private completeRun(ship: Ship) {
         const reward = ship.cargo;
-
         this.state.money += reward;
 
         ship.state = 'idle';
         ship.targetPlanetId = null;
         ship.cargo = 0;
+
+        this.saveSystem.save(this.state);
+        // notify UI
+        console.log('notifying...')
+        this.game.events.emit('moneyChanged', this.state.money);
     }
 }
