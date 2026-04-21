@@ -57,6 +57,8 @@ export default class StationPlacementSystem {
         this.ghostStation.setAlpha(0);
         this.ghostStation.destroy();
         this.scene.input.off('pointermove', this.handleMove, this);
+
+        this.scene.events.emit('stationPlaced');
     }
 
     private spawnStation(station: any) {
