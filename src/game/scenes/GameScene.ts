@@ -250,8 +250,8 @@ export class GameScene extends Scene {
 
             const sprite = this.shipRenderer.createDocked(
                 ship,
-                station.x + 30 + (i * 20),
-                station.y + 30
+                station.x + 33 + (i * 20),
+                station.y
             );
 
             sprite.on('pointerdown', () => this.toggleShip(ship));
@@ -299,7 +299,7 @@ export class GameScene extends Scene {
             case 'harvesting':
                 if (!planet) return;
                 this.shipRenderer.destroyTravel(ship);
-                this.shipRenderer.createDocked(ship, planet.x, planet.y + 30);
+                this.shipRenderer.createDocked(ship, planet.x, planet.y + 32);
                 break;
 
             case 'returning':

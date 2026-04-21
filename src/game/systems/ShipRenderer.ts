@@ -1,4 +1,5 @@
 import { Ship } from "../models/Ship";
+import {getShipScale} from "../utils/scale";
 
 export default class ShipRenderer {
     private visuals = new Map<string, any>();
@@ -26,7 +27,7 @@ export default class ShipRenderer {
         const texture = `ship-${ship.typeId}`;
 
         const sprite = this.scene.add.image(x, y, texture)
-            .setScale(0.4)
+            .setScale(getShipScale(this.scene, 'docked'))
             .setDepth(6)
             .setInteractive({ useHandCursor: true });
 
@@ -50,7 +51,7 @@ export default class ShipRenderer {
         const texture = `ship-${ship.typeId}`;
 
         const sprite = this.scene.add.image(from.x, from.y, texture)
-            .setScale(0.5)
+            .setScale(getShipScale(this.scene, 'travel'))
             .setDepth(7);
 
         this.visuals.set(ship.id, {
@@ -63,8 +64,20 @@ export default class ShipRenderer {
         const v = this.visuals.get(ship.id);
         if (!v?.travel) return;
 
+        // position
         v.travel.x = Phaser.Math.Linear(from.x, to.x, ship.progress);
         v.travel.y = Phaser.Math.Linear(from.y, to.y, ship.progress);
+
+        // ✅ ROTATION (face destination)
+        const angle = Phaser.Math.Angle.Between(
+            v.travel.x,
+            v.travel.y,
+            to.x,
+            to.y
+        );
+
+        // sprite originally faces DOWN → adjust by +90° (PI/2)
+        v.travel.setRotation(angle - Math.PI / 2);
     }
 
     destroyTravel(ship: Ship) {

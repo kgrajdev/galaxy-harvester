@@ -21,3 +21,19 @@ export function getStationScale(scene: Phaser.Scene) {
     return Phaser.Math.FloatBetween(SCALE_MIN, SCALE_MAX);
 
 }
+
+export function getShipScale(scene: Phaser.Scene, type: 'docked' | 'travel') {
+    const width = scene.scale.width;
+
+    const isMobile = width < 600;
+
+    // base scale ranges
+    const base = isMobile
+        ? { docked: 0.14, travel: 0.20 }
+        : { docked: 0.17, travel: 0.25 };
+
+    // optional dynamic scaling (keeps things proportional)
+    const factor = Phaser.Math.Clamp(width / 1200, 0.7, 1.2);
+
+    return base[type] * factor;
+}
