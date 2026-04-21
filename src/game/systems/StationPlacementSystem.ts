@@ -1,5 +1,6 @@
 import GameState from "../models/GameState";
 import {getStationScale} from "../utils/scale";
+import {PLANET_SPACING_EDGE_PADDING, PLANET_SPACING_MIN_GAP} from "../utils/constants";
 
 export default class StationPlacementSystem {
     private textures = ['station-1', 'station-2', 'station-3'];
@@ -9,9 +10,7 @@ export default class StationPlacementSystem {
     constructor(
         private scene: Phaser.Scene,
         private state: GameState,
-        private save: () => void,
-        private isValidPosition: (x: number, y: number) => boolean,
-
+        private save: () => void
     ) {}
 
     enable() {
@@ -39,7 +38,7 @@ export default class StationPlacementSystem {
         const x = pointer.worldX;
         const y = pointer.worldY;
 
-        if (!this.isValidPosition(x, y)) return;
+        if (!this.isValidStationPosition(x, y)) return;
 
         this.state.station = {
             id: Phaser.Utils.String.UUID(),
@@ -84,12 +83,32 @@ export default class StationPlacementSystem {
         this.ghostStation.setPosition(x, y);
         this.ghostStation.setAlpha(0.6);
 
-        const valid = this.isValidPosition(x, y);
+        const valid = this.isValidStationPosition(x, y);
 
         this.ghostStation.setTint(
             valid ? 0x00ff00 : 0xff0000
         );
     }
 
+    private isValidStationPosition(x: number, y: number): boolean {
+        const { width, height } = this.scene.scale;
+
+        if (
+            x < PLANET_SPACING_EDGE_PADDING ||
+            x > width - PLANET_SPACING_EDGE_PADDING ||
+            y < PLANET_SPACING_EDGE_PADDING ||
+            y > height - PLANET_SPACING_EDGE_PADDING
+        ) return false;
+
+        for (const planet of this.state.planets) {
+            const dist = Phaser.Math.Distance.Between(x, y, planet.x, planet.y);
+
+            if (dist < planet.radius + PLANET_SPACING_MIN_GAP + 40) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
 }

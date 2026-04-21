@@ -1,28 +1,23 @@
-export type ShipState =
-    | 'idle'
-    | 'selected'
-    | 'traveling'
-    | 'harvesting'
-    | 'returning';
 
-export interface Ship {
+export type Ship = {
     id: string;
     typeId: string;
 
-    homeStationId: string;
+    state: 'idle' | 'selected' | 'traveling' | 'harvesting' | 'returning';
+
     targetPlanetId: string | null;
 
-    state: ShipState;
-
-    // stats
     speed: number;
     capacity: number;
     harvestRate: number;
 
-    // runtime
-    progress: number; // 0 → 1
+    progress: number;
     cargo: number;
 
     actionStart: number;
     actionDuration: number;
-}
+
+    autoPilot?: boolean;
+    autoPilotCooldown?: number;
+    lastTargetPlanetId?: string;
+};

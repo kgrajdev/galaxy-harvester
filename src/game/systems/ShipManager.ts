@@ -97,16 +97,34 @@ export default class ShipManager {
     }
 
     private completeRun(ship: Ship) {
-        const reward = ship.cargo;
-        this.state.money += reward;
+        this.state.money += ship.cargo;
 
         ship.state = 'idle';
         ship.targetPlanetId = null;
         ship.cargo = 0;
 
         this.saveSystem.save(this.state);
-        // notify UI
-        console.log('notifying...')
         this.game.events.emit('moneyChanged', this.state.money);
+    }
+
+    spawnStarterShip() {
+        if (!this.state.station) return;
+        if (this.state.ships.length > 0) return;
+
+        this.state.ships.push({
+            id: Phaser.Utils.String.UUID(),
+            typeId: 'scout',
+            state: 'idle',
+            targetPlanetId: null,
+            speed: 220,
+            capacity: 50,
+            harvestRate: 10,
+            progress: 0,
+            cargo: 0,
+            actionStart: 0,
+            actionDuration: 0
+        });
+
+        this.saveSystem.save(this.state);
     }
 }

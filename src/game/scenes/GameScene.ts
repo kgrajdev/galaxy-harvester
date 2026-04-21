@@ -7,8 +7,6 @@ import SaveSystem from "../systems/SaveSystem";
 import {
     GAME_DEBUG,
     MAIN_MENU_ITEM_STYLES,
-    PLANET_SPACING_EDGE_PADDING,
-    PLANET_SPACING_MIN_GAP
 } from "../utils/constants";
 import ColorScheme from "../utils/color-theme";
 import { createStarfield, openScene } from "../utils/helpers";
@@ -18,6 +16,7 @@ import ShipManager from "../systems/ShipManager";
 import ShipRenderer from "../systems/ShipRenderer";
 import {Ship} from "../models/Ship";
 import Planet from "../models/Planet";
+import {showDebugSafeZone} from "../utils/debug";
 
 export class GameScene extends Scene {
     soundManager!: SoundManager;
@@ -27,11 +26,11 @@ export class GameScene extends Scene {
     colors = new ColorScheme();
     menuButton!: Phaser.GameObjects.Text;
     moneyText!: Phaser.GameObjects.Text;
+    fleetButton: Phaser.GameObjects.Text;
 
     stationPlacement!: StationPlacementSystem;
     shipManager!: ShipManager;
     shipRenderer!: ShipRenderer;
-    shipGlowSelection: Phaser.FX.Glow;
 
     constructor() {
         super('GameScene');
@@ -43,7 +42,7 @@ export class GameScene extends Scene {
 
         this.state = this.registry.get('gameState');
 
-        // ===== SOUND =====
+        // ===== SETUP SOUND =====
         this.soundManager = SoundManager.getInstance(this, this.state);
         this.soundManager.playBackgroundMusic();
 
@@ -55,15 +54,7 @@ export class GameScene extends Scene {
 
         // ===== DEBUG SAFE ZONE =====
         if (GAME_DEBUG) {
-            this.add.rectangle(
-                gameWidth / 2,
-                gameHeight / 2,
-                gameWidth - PLANET_SPACING_EDGE_PADDING * 2,
-                gameHeight - PLANET_SPACING_EDGE_PADDING * 2
-            )
-                .setStrokeStyle(2, 0x00ff00)
-                .setFillStyle(0x00ff00, 0.05)
-                .setDepth(9998);
+            showDebugSafeZone(this, gameWidth, gameHeight);
         }
 
         // ===== RENDER WORLD =====
@@ -93,7 +84,6 @@ export class GameScene extends Scene {
 
         // ===== SYSTEMS =====
         this.shipRenderer = new ShipRenderer(this);
-
         this.shipManager = new ShipManager(
             this.game,
             this.state,
@@ -101,40 +91,47 @@ export class GameScene extends Scene {
             () => this.state.station,
             (ship) => this.onShipStateChange(ship)
         );
-
         this.stationPlacement = new StationPlacementSystem(
             this,
             this.state,
             () => this.saveSystem.save(this.state),
-            (x, y) => this.isValidStationPosition(x, y)
         );
-
         this.stationPlacement.enable();
 
         // ===== INITIALISE SHIPS (if station exists) =====
         if (this.state.station) {
-            this.spawnStarterShip();
+            this.shipManager.spawnStarterShip();
             this.renderShips();
         }
 
         // ===== LISTEN FOR NEW STATION =====
         this.events.on('stationPlaced', () => {
-            this.spawnStarterShip();
+            this.shipManager.spawnStarterShip();
             this.renderShips();
         });
 
         this.moneyText = this.add.text(this.menuButton.x+this.menuButton.width+50, 25, '', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
             .setDepth(1000);
-
         this.updateMoneyUI(this.state.money);
 
+        // 🚀 FLEET BUTTON (next to money)
+        this.fleetButton = this.add.text(this.moneyText.x+this.moneyText.width+50, 25, 'Fleet', MAIN_MENU_ITEM_STYLES)
+            .setOrigin(0.5)
+            .setDepth(1000)
+            .setInteractive({ useHandCursor: true });
+        this.fleetButton.on('pointerdown', () => {
+            this.scene.start('FleetManagementScene', {
+                state: this.state
+            });
+        });
+
+        // === event listen
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
     }
 
     // ===== UI
     updateMoneyUI(money: number) {
-        console.log('reacting to notify')
         this.moneyText.setText(`$${Math.floor(money)}`);
     }
 
@@ -199,6 +196,7 @@ export class GameScene extends Scene {
     // 🛰️ STATION
     // =============================
 
+    // todo: move to StationPlacementSystem class
     renderStation() {
         if (!this.state.station) return;
 
@@ -211,52 +209,13 @@ export class GameScene extends Scene {
             .setScale(getStationScale(this));
     }
 
-    isValidStationPosition(x: number, y: number): boolean {
-        const { width, height } = this.scale;
 
-        if (
-            x < PLANET_SPACING_EDGE_PADDING ||
-            x > width - PLANET_SPACING_EDGE_PADDING ||
-            y < PLANET_SPACING_EDGE_PADDING ||
-            y > height - PLANET_SPACING_EDGE_PADDING
-        ) return false;
-
-        for (const planet of this.state.planets) {
-            const dist = Phaser.Math.Distance.Between(x, y, planet.x, planet.y);
-
-            if (dist < planet.radius + PLANET_SPACING_MIN_GAP + 40) {
-                return false;
-            }
-        }
-
-        return true;
-    }
 
     // =============================
     // 🚀 SHIPS
     // =============================
 
-    spawnStarterShip() {
-        if (!this.state.station) return;
-        if (this.state.ships.length > 0) return;
-
-        this.state.ships.push({
-            id: Phaser.Utils.String.UUID(),
-            typeId: 'scout',
-            state: 'idle',
-            targetPlanetId: null,
-            speed: 220,
-            capacity: 50,
-            harvestRate: 10,
-            progress: 0,
-            cargo: 0,
-            actionStart: 0,
-            actionDuration: 0
-        });
-
-        this.saveSystem.save(this.state);
-    }
-
+    // todo: move to ShipRenderer class
     renderShips() {
         const station = this.state.station;
         if (!station) return;
@@ -276,6 +235,13 @@ export class GameScene extends Scene {
 
     toggleShip(ship: Ship) {
         const visuals = this.shipRenderer.getVisual(ship.id);
+
+        // Deselect all others
+        this.state.ships.forEach(s => {
+            if (s.id !== ship.id && s.state === 'selected') {
+                s.state = 'idle';
+            }
+        });
 
         if (ship.state === 'selected') {
             ship.state = 'idle';
