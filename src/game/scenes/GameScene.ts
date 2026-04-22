@@ -137,8 +137,6 @@ export class GameScene extends Scene {
 
         // === event listen
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
-        // === event listen
-        // this.game.events.on('planetInfoPanelCloseClicked', this.closePlanetInfo, this);
 
         this.shipDetailText = this.add.text(0, 0, '', {
             fontFamily: 'KenneySpace',
@@ -153,10 +151,6 @@ export class GameScene extends Scene {
     updateMoneyUI(money: number) {
         this.moneyText.setText(`$${Math.floor(money)}`);
     }
-
-    // closePlanetInfo(planetInfoContainer: Phaser.GameObjects.Container) {
-    //     this.infoPanelManager.slidePanelOut(planetInfoContainer)
-    // }
 
     // =============================
     // 🌍 PLANETS
@@ -302,14 +296,15 @@ export class GameScene extends Scene {
     }
 
     onPlanetClicked(planet: Planet) {
-        const planetInfo = this.infoPanelManager.buildPlanetDetails(planet);
-        console.log(planetInfo);
-        this.infoPanelManager.slidePanelIn(planetInfo!);
-
-        // === if clicked on a planet while a ship is selected, trigger the ship travel to said planet
+        // === if clicked on a planet while a ship IS selected, trigger the ship travel to said planet,
+        // === in clicked on a planet while no ship is selected, open the info panel
         const ship = this.state.ships.find(s => s.state === 'selected');
-        if (!ship) return;
-        this.shipManager.sendShip(ship, planet, this.time.now);
+        if (ship) {
+            this.shipManager.sendShip(ship, planet, this.time.now);
+        } else {
+            const planetInfo = this.infoPanelManager.buildPlanetDetails(planet);
+            this.infoPanelManager.slidePanelIn(planetInfo!);
+        }
     }
 
     onShipStateChange(ship: Ship) {
