@@ -4,22 +4,22 @@ import {MAIN_MENU_ITEM_STYLES, SCENE_HEADING_STYLES, SHIP_TYPES} from "../utils/
 import {Ship} from "../models/Ship";
 import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
+import SaveSystem from "../systems/SaveSystem";
 
 export default class FleetManagementScene extends Phaser.Scene {
-    private state: GameState;
+    state!: GameState;
     backButton!: Phaser.GameObjects.Text;
+    shipLabel!: Phaser.GameObjects.Text;
     soundManager!: SoundManager;
+    saveSystem = new SaveSystem();
 
     constructor() {
         super('FleetManagementScene');
     }
 
-    init(data: { state: GameState }) {
-        this.state = data.state;
-    }
-
     create() {
         const {gameWidth, gameHeight} = fadeInScene(this);
+        this.state = this.registry.get('gameState');
         this.soundManager = SoundManager.getInstance(this, this.state);
         this.soundManager.playBackgroundMusic();
 
@@ -69,12 +69,14 @@ export default class FleetManagementScene extends Phaser.Scene {
                     cargo: 0,
                     actionStart: 0,
                     actionDuration: 0,
-                    autoPilot: false
+                    autoPilot: false,
+                    autoPilotReadyAt: undefined // ✅ FIX
                 };
 
                 this.state.ships.push(newShip);
 
-                this.game.events.emit('moneyChanged', this.state.money);
+                // this.game.events.emit('moneyChanged', this.state.money);
+                this.saveSystem.save(this.state);
 
                 this.scene.restart({ state: this.state }); // refresh UI
             });
@@ -85,23 +87,23 @@ export default class FleetManagementScene extends Phaser.Scene {
 
     // 🚀 OWNED SHIPS + UPGRADES + AUTOPILOT
     renderOwnedShips() {
-        let y = 300;
+        let y = 350;
 
         this.add.text(20, y - 30, 'Your Fleet', { color: '#00ffcc' });
 
         this.state.ships.forEach((ship: Ship, index) => {
 
             // Ship label
-            this.add.text(20, y,
+            this.shipLabel = this.add.text(20, y,
                 `#${index} | Type: ${ship.typeId} | Travel Speed: ${ship.speed} | Harvest Rate: ${ship.harvestRate} | Storage Capacity: ${ship.capacity}`,
                 { color: '#ffffff' }
             );
 
             // 🔧 Upgrade Button
-            const upgradeBtn = this.add.text(400, y,
+            const upgradeBtn = this.add.text(this.shipLabel.x+this.shipLabel.width+40, y,
                 '[ Upgrade ]',
                 { color: '#00ff00' }
-            ).setInteractive();
+            ).setInteractive({useHandCursor: true});
 
             upgradeBtn.on('pointerdown', () => {
                 const cost = 500;
@@ -114,7 +116,8 @@ export default class FleetManagementScene extends Phaser.Scene {
                 ship.capacity += 25;
                 ship.harvestRate += 5;
 
-                this.game.events.emit('moneyChanged', this.state.money);
+                // this.game.events.emit('moneyChanged', this.state.money);
+                this.saveSystem.save(this.state);
 
                 this.scene.restart({ state: this.state });
             });
@@ -124,9 +127,9 @@ export default class FleetManagementScene extends Phaser.Scene {
                 ? '[ Auto: ON ]'
                 : '[ Enable Auto: 5000 ]';
 
-            const autoBtn = this.add.text(520, y, autoText, {
+            const autoBtn = this.add.text(upgradeBtn.x+upgradeBtn.width+45, y, autoText, {
                 color: ship.autoPilot ? '#00ffcc' : '#ffaa00'
-            }).setInteractive();
+            }).setInteractive({useHandCursor: true});
 
             autoBtn.on('pointerdown', () => {
                 if (ship.autoPilot) return;
@@ -139,7 +142,8 @@ export default class FleetManagementScene extends Phaser.Scene {
 
                 ship.autoPilot = true;
 
-                this.game.events.emit('moneyChanged', this.state.money);
+                // this.game.events.emit('moneyChanged', this.state.money);
+                this.saveSystem.save(this.state);
 
                 this.scene.restart({ state: this.state });
             });

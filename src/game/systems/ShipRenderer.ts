@@ -26,6 +26,9 @@ export default class ShipRenderer {
     }
 
     createDocked(ship: Ship, x: number, y: number) {
+        // ✅ PREVENT DUPLICATES
+        this.removeDocked(ship);
+
         const texture = `ship-${ship.typeId}`;
 
         const sprite = this.scene.add.image(x, y, texture)
@@ -96,7 +99,14 @@ export default class ShipRenderer {
         const v = this.visuals.get(ship.id);
         if (!v?.bar) return;
 
-        v.bar.setScale(ship.cargo / ship.capacity, 1);
+        // progress-based fill
+        if (ship.state === 'charging') {
+            v.bar.setScale(ship.progress, 1);
+            v.bar.setFillStyle(0xffff00); // yellow
+        } else {
+            v.bar.setScale(ship.cargo / ship.capacity, 1);
+            v.bar.setFillStyle(0x00ff00); // green
+        }
     }
 
 }

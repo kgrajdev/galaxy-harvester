@@ -14,6 +14,29 @@ export default class ShipManager {
 
     update(time: number) {
         this.state.ships.forEach(ship => {
+
+            // =============================
+            // 🤖 AUTOPILOT AFTER CHARGING
+            // =============================
+            if (ship.state === 'charging') {
+                const elapsed = (time - ship.actionStart) / 1000;
+
+                if (elapsed >= ship.actionDuration) {
+                    ship.state = 'idle';
+
+                    if (ship.autoPilot) {
+                        const planet = Phaser.Utils.Array.GetRandom(this.state.planets);
+                        this.sendShip(ship, planet, time);
+                    }
+
+                    this.onStateChange(ship);
+                } else {
+                    ship.progress = elapsed / ship.actionDuration;
+                }
+
+                return;
+            }
+
             if (ship.state === 'idle' || ship.state === 'selected') return;
 
             const elapsed = (time - ship.actionStart) / 1000;
@@ -34,8 +57,12 @@ export default class ShipManager {
     }
 
     sendShip(ship: Ship, planet: any, time: number) {
+        if (ship.state === 'traveling') return; // ✅ GUARD
+
         const station = this.getStation();
         if (!station) return;
+
+        this.onStateChange(ship); // ensure clean transition
 
         const distance = Phaser.Math.Distance.Between(
             station.x, station.y,
@@ -64,6 +91,10 @@ export default class ShipManager {
 
             case 'returning':
                 this.completeRun(ship);
+                break;
+
+            case 'charging':
+                this.startAutoPilot(ship, time);
                 break;
         }
 
@@ -96,12 +127,32 @@ export default class ShipManager {
         ship.progress = 0;
     }
 
+    private startAutoPilot(ship: Ship, time: number) {
+        const planets = this.state.planets;
+        if (planets.length === 0) {
+            ship.state = 'idle';
+            return;
+        }
+
+        const planet = Phaser.Utils.Array.GetRandom(planets);
+
+        this.sendShip(ship, planet, time);
+    }
+
     private completeRun(ship: Ship) {
         this.state.money += ship.cargo;
 
-        ship.state = 'idle';
         ship.targetPlanetId = null;
         ship.cargo = 0;
+
+        if (ship.autoPilot) {
+            ship.state = 'charging';
+            ship.actionStart = this.game.loop.now;
+            ship.actionDuration = 1.5;
+            ship.progress = 0;
+        } else {
+            ship.state = 'idle';
+        }
 
         this.saveSystem.save(this.state);
         this.game.events.emit('moneyChanged', this.state.money);
@@ -122,7 +173,9 @@ export default class ShipManager {
             progress: 0,
             cargo: 0,
             actionStart: 0,
-            actionDuration: 0
+            actionDuration: 0,
+            autoPilot: false,
+            autoPilotReadyAt: 1500
         });
 
         this.saveSystem.save(this.state);

@@ -1,3 +1,4 @@
+import Planet from "./Planet";
 
 type GameSettings = {
     bgMusicVolume: number;
@@ -13,7 +14,7 @@ export type Station = {
 export default class GameState {
     money: number = 0;
 
-    planets: any[] = [];
+    planets: Planet[] = [];
     ships: any[] = [];
     station: Station | null = null;
     gameSettings: GameSettings = {

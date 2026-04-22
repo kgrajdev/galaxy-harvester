@@ -3,7 +3,7 @@ export type Ship = {
     id: string;
     typeId: string;
 
-    state: 'idle' | 'selected' | 'traveling' | 'harvesting' | 'returning';
+    state: 'idle' | 'selected' | 'traveling' | 'harvesting' | 'returning' | 'charging';
 
     targetPlanetId: string | null;
 
@@ -18,6 +18,5 @@ export type Ship = {
     actionDuration: number;
 
     autoPilot?: boolean;
-    autoPilotCooldown?: number;
-    lastTargetPlanetId?: string;
+    autoPilotReadyAt?: number;
 };
