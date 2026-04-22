@@ -11,7 +11,6 @@ import {
 import ColorScheme from "../utils/color-theme";
 import { createStarfield, openScene } from "../utils/helpers";
 import StationPlacementSystem from "../systems/StationPlacementSystem";
-import { getStationScale } from "../utils/scale";
 import ShipManager from "../systems/ShipManager";
 import ShipRenderer from "../systems/ShipRenderer";
 import {Ship} from "../models/Ship";
@@ -63,7 +62,6 @@ export class GameScene extends Scene {
         // ===== RENDER WORLD =====
         createStarfield(this, gameWidth, gameHeight);
         this.renderPlanets();
-        this.renderStation();
 
         // ===== MENU =====
         this.menuButton = this.add.text(100, 25, 'Menu', MAIN_MENU_ITEM_STYLES)
@@ -100,6 +98,7 @@ export class GameScene extends Scene {
             () => this.saveSystem.save(this.state),
         );
         this.stationPlacement.enable();
+        this.stationPlacement.renderStation(this);
 
         // ==== initialise info panel
         this.infoPanelManager = new InfoPanelManager(
@@ -130,9 +129,7 @@ export class GameScene extends Scene {
             .setInteractive({ useHandCursor: true });
         this.fleetButton.on('pointerdown', () => {
             this.soundManager.playClickSound();
-            this.scene.start('FleetManagementScene', {
-                state: this.state
-            });
+            openScene('FleetManagementScene', this);
         });
 
         // === event listen
@@ -210,28 +207,6 @@ export class GameScene extends Scene {
         });
     }
 
-    // =============================
-    // 🛰️ STATION
-    // =============================
-
-    // todo: move to StationPlacementSystem class
-    renderStation() {
-        if (!this.state.station) return;
-
-        this.add.image(
-            this.state.station.x,
-            this.state.station.y,
-            this.state.station.texture
-        )
-            .setDepth(5)
-            .setScale(getStationScale(this));
-    }
-
-
-
-    // =============================
-    // 🚀 SHIPS
-    // =============================
 
     renderShips() {
         const station = this.state.station;

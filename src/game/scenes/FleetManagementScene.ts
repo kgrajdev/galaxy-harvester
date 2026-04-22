@@ -5,6 +5,7 @@ import {Ship} from "../models/Ship";
 import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
 import SaveSystem from "../systems/SaveSystem";
+import {openScene} from "../utils/helpers";
 
 export default class FleetManagementScene extends Phaser.Scene {
     state!: GameState;
@@ -32,7 +33,8 @@ export default class FleetManagementScene extends Phaser.Scene {
             .setDepth(1000)
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
-                this.scene.start('GameScene', { state: this.state });
+                openScene('GameScene', this);
+                // this.scene.start('GameScene', { state: this.state });
             });
 
         this.moneyText = this.add.text(this.backButton.x+this.backButton.width+50, 25, `$${this.state.money}`, MAIN_MENU_ITEM_STYLES)
@@ -85,7 +87,7 @@ export default class FleetManagementScene extends Phaser.Scene {
 
                 this.scene.restart();
 
-                this.scene.restart({ state: this.state }); // refresh UI
+                // this.scene.restart({ state: this.state }); // refresh UI
             });
 
             y += 40;
@@ -123,10 +125,9 @@ export default class FleetManagementScene extends Phaser.Scene {
                 ship.capacity += 25;
                 ship.harvestRate += 5;
 
-                // this.game.events.emit('moneyChanged', this.state.money);
                 this.saveSystem.save(this.state);
 
-                this.scene.restart({ state: this.state });
+                this.scene.restart();
             });
 
             // 🤖 AutoPilot Button
@@ -149,7 +150,6 @@ export default class FleetManagementScene extends Phaser.Scene {
 
                 ship.autoPilot = true;
 
-                // this.game.events.emit('moneyChanged', this.state.money);
                 this.saveSystem.save(this.state);
 
                 this.scene.restart({ state: this.state });

@@ -60,6 +60,18 @@ export default class StationPlacementSystem {
         this.scene.events.emit('stationPlaced');
     }
 
+    renderStation(scene: Phaser.Scene) {
+        if (!this.state.station) return;
+
+        scene.add.image(
+            this.state.station.x,
+            this.state.station.y,
+            this.state.station.texture
+        )
+            .setDepth(5)
+            .setScale(getStationScale(scene));
+    }
+
     private spawnStation(station: any) {
 
         this.scene.add.image(
