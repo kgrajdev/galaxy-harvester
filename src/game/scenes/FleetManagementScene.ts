@@ -9,6 +9,7 @@ import SaveSystem from "../systems/SaveSystem";
 export default class FleetManagementScene extends Phaser.Scene {
     state!: GameState;
     backButton!: Phaser.GameObjects.Text;
+    moneyText!: Phaser.GameObjects.Text;
     shipLabel!: Phaser.GameObjects.Text;
     soundManager!: SoundManager;
     saveSystem = new SaveSystem();
@@ -25,7 +26,7 @@ export default class FleetManagementScene extends Phaser.Scene {
 
 
         // ===== MENU BUTTON
-        this.backButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Menu', MAIN_MENU_ITEM_STYLES)
+        this.backButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Back', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
             .setInteractive({useHandCursor: true})
             .setDepth(1000)
@@ -33,6 +34,10 @@ export default class FleetManagementScene extends Phaser.Scene {
                 this.soundManager.playClickSound();
                 this.scene.start('GameScene', { state: this.state });
             });
+
+        this.moneyText = this.add.text(this.backButton.x+this.backButton.width+50, 25, `$${this.state.money}`, MAIN_MENU_ITEM_STYLES)
+            .setOrigin(0.5)
+            .setDepth(1000);
 
         this.add.text(gameWidth/2, gameHeight-gameHeight+25, 'Fleet Management', SCENE_HEADING_STYLES).setOrigin(0.5).setDepth(1000);
 
@@ -75,8 +80,10 @@ export default class FleetManagementScene extends Phaser.Scene {
 
                 this.state.ships.push(newShip);
 
-                // this.game.events.emit('moneyChanged', this.state.money);
                 this.saveSystem.save(this.state);
+                this.registry.set('gameState', this.state);
+
+                this.scene.restart();
 
                 this.scene.restart({ state: this.state }); // refresh UI
             });

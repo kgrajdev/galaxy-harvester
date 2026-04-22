@@ -37,7 +37,7 @@ export class SettingsScene extends Scene {
         this.soundManager.playBackgroundMusic();
 
         // ===== MENU BUTTON
-        this.menuButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Menu', MAIN_MENU_ITEM_STYLES)
+        this.menuButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Back', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
             .setInteractive({useHandCursor: true})
             .setDepth(1000)
