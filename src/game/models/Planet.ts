@@ -1,5 +1,6 @@
 export default class Planet {
     id: string = '';
+    name: string;
     x: number = 0;
     y: number = 0;
     scale: number = 0;

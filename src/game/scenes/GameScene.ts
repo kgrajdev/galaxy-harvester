@@ -17,6 +17,7 @@ import ShipRenderer from "../systems/ShipRenderer";
 import {Ship} from "../models/Ship";
 import Planet from "../models/Planet";
 import {showDebugSafeZone} from "../utils/debug";
+import InfoPanelManager from "../systems/InfoPanelManager";
 
 export class GameScene extends Scene {
     soundManager!: SoundManager;
@@ -26,9 +27,11 @@ export class GameScene extends Scene {
     colors = new ColorScheme();
     menuButton!: Phaser.GameObjects.Text;
     moneyText!: Phaser.GameObjects.Text;
+    shipDetailText!: Phaser.GameObjects.Text;
     fleetButton: Phaser.GameObjects.Text;
 
     stationPlacement!: StationPlacementSystem;
+    infoPanelManager!: InfoPanelManager;
     shipManager!: ShipManager;
     shipRenderer!: ShipRenderer;
 
@@ -98,6 +101,11 @@ export class GameScene extends Scene {
         );
         this.stationPlacement.enable();
 
+        // ==== initialise info panel
+        this.infoPanelManager = new InfoPanelManager(
+            this
+        );
+
         // ===== INITIALISE SHIPS (if station exists) =====
         if (this.state.station) {
             this.shipManager.spawnStarterShip();
@@ -121,6 +129,7 @@ export class GameScene extends Scene {
             .setDepth(1000)
             .setInteractive({ useHandCursor: true });
         this.fleetButton.on('pointerdown', () => {
+            this.soundManager.playClickSound();
             this.scene.start('FleetManagementScene', {
                 state: this.state
             });
@@ -128,11 +137,25 @@ export class GameScene extends Scene {
 
         // === event listen
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
+        // === event listen
+        this.game.events.on('planetInfoPanelCloseClicked', this.closePlanetInfo, this);
+
+        this.shipDetailText = this.add.text(0, 0, '', {
+            fontFamily: 'KenneySpace',
+            color: '#ffffff',
+            fontSize: '20px'
+        })
+            .setOrigin(0, 0.5)
+            .setDepth(1000);
     }
 
-    // ===== UI
+
     updateMoneyUI(money: number) {
         this.moneyText.setText(`$${Math.floor(money)}`);
+    }
+
+    closePlanetInfo(planetInfoContainer: Phaser.GameObjects.Container) {
+        this.infoPanelManager.slidePanelOut(planetInfoContainer)
     }
 
     // =============================
@@ -238,17 +261,37 @@ export class GameScene extends Scene {
 
         // Deselect all others
         this.state.ships.forEach(s => {
+            this.toggleShipDetails(s, false);
             if (s.id !== ship.id && s.state === 'selected') {
                 s.state = 'idle';
             }
         });
 
         if (ship.state === 'selected') {
+            // ship de-selected
             ship.state = 'idle';
             visuals?.docked?.clearTint();
+            this.toggleShipDetails(ship, false);
         } else {
+            // ship selected
             ship.state = 'selected';
             visuals?.docked?.setTint(0x00ffcc);
+            this.toggleShipDetails(ship, true);
+        }
+    }
+
+    toggleShipDetails(ship: Ship, shown: boolean) {
+        const visuals = this.shipRenderer.getVisual(ship.id);
+        this.shipDetailText.x = 0;
+        this.shipDetailText.y = 0;
+        this.shipDetailText.setText('');
+
+        if (shown) {
+            this.shipDetailText.setText(`${ship.typeId}`);
+            this.shipDetailText.x = visuals.docked.x+25;
+            this.shipDetailText.y = visuals.docked.y;
+        } else {
+            return;
         }
     }
 
@@ -259,16 +302,20 @@ export class GameScene extends Scene {
     }
 
     onPlanetClicked(planet: Planet) {
+        const planetInfo = this.infoPanelManager.buildPlanetDetails(planet);
+        console.log(planetInfo);
+        this.infoPanelManager.slidePanelIn(planetInfo!);
+
+        // === if clicked on a planet while a ship is selected, trigger the ship travel to said planet
         const ship = this.state.ships.find(s => s.state === 'selected');
         if (!ship) return;
-
         this.shipManager.sendShip(ship, planet, this.time.now);
     }
 
     onShipStateChange(ship: Ship) {
         const station = this.state.station;
         if (!station) return;
-
+        this.toggleShipDetails(ship, false);
         const planet = this.state.planets.find(p => p.id === ship.targetPlanetId);
 
         switch (ship.state) {

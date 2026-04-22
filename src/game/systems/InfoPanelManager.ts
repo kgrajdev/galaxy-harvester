@@ -1,0 +1,96 @@
+import Planet from "../models/Planet";
+import ColorScheme from "../utils/color-theme";
+
+export default class InfoPanelManager {
+    panelActive: boolean = false
+    colors = new ColorScheme();
+
+    constructor(
+        private scene: Phaser.Scene,
+    ){}
+
+
+    buildPlanetDetails(planet: Planet){
+        if (this.panelActive) return;
+
+        this.panelActive = true;
+
+        // === build the panel container
+        const infoPanelContainer = this.scene.add.container(-this.scene.scale.width, 0).setDepth(1000);
+
+        const infoPanelBg = this.scene.add.rectangle(0, 0, this.scene.scale.width, this.scene.scale.height, 0x000000)
+            .setAlpha(0.90)
+            .setOrigin(0)
+            .setDepth(1001)
+            .setInteractive();
+        const infoPanelCloseBtn = this.scene.add.text(infoPanelBg.width-100, 50, `Close`, {
+            fontFamily: 'KenneySpace',
+            fontSize: '25px',
+            color: this.colors.get('themeLight'),
+            fontStyle: 'bold',
+            padding: { x: 8, y: 4 },
+            backgroundColor: 'rgba(0,0,0,0.6)'
+        })
+            .setOrigin(0.5)
+            .setInteractive({useHandCursor: true})
+            .setDepth(1002);
+        const infoPanelPlanetName = this.scene.add.text(infoPanelBg.width/2, 50, `${planet.name}`, {
+            fontFamily: 'KenneySpace',
+            fontSize: '35px',
+            color: '#ffffff',
+            fontStyle: 'bold',
+            padding: { x: 8, y: 4 },
+            backgroundColor: 'rgba(0,0,0,0.6)'
+        })
+            .setOrigin(0.5)
+            .setDepth(1002);
+
+        infoPanelContainer.add([infoPanelBg, infoPanelCloseBtn, infoPanelPlanetName    ]);
+
+        infoPanelCloseBtn
+            .on('pointerdown', () => {
+                this.scene.game.events.emit('planetInfoPanelCloseClicked', infoPanelContainer);
+        })
+            .on('pointerover', () => {
+                infoPanelCloseBtn.setStyle({
+                    color: this.colors.get('themePrimaryLight')
+                })
+        })
+            .on('pointerout', () => {
+                color: this.colors.get('themePrimaryLight')
+        });
+
+        return infoPanelContainer;
+    }
+
+    slidePanelIn(infoPanelContainer: Phaser.GameObjects.Container){
+        if (!infoPanelContainer) return;
+
+        this.scene.tweens.add({
+            targets: infoPanelContainer,
+            x: 0,
+            y: 0,
+            duration: 250,
+            ease: 'Linear',
+            onComplete: () => {
+                console.log('info panel opened');
+            }
+        });
+    }
+
+    slidePanelOut(infoPanelContainer: Phaser.GameObjects.Container){
+        if (!infoPanelContainer) return;
+
+        this.scene.tweens.add({
+            targets: infoPanelContainer,
+            x: -this.scene.scale.width,
+            y: 0,
+            duration: 200,
+            ease: 'Linear',
+            onComplete: () => {
+                console.log('info panel closed');
+            }
+        });
+    }
+
+}

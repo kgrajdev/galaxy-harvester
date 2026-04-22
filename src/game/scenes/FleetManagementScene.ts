@@ -1,10 +1,14 @@
 import Phaser from 'phaser';
 import GameState from "../models/GameState";
-import {SHIP_TYPES} from "../utils/constants";
+import {MAIN_MENU_ITEM_STYLES, SCENE_HEADING_STYLES, SHIP_TYPES} from "../utils/constants";
 import {Ship} from "../models/Ship";
+import {fadeInScene} from "../utils/scene-switcher";
+import SoundManager from "../utils/sound-manager";
 
 export default class FleetManagementScene extends Phaser.Scene {
     private state: GameState;
+    backButton!: Phaser.GameObjects.Text;
+    soundManager!: SoundManager;
 
     constructor() {
         super('FleetManagementScene');
@@ -15,20 +19,22 @@ export default class FleetManagementScene extends Phaser.Scene {
     }
 
     create() {
-        // 🌌 Background (optional)
-        this.add.text(20, 20, 'Fleet Management', {
-            fontSize: '24px',
-            color: '#ffffff'
-        });
+        const {gameWidth, gameHeight} = fadeInScene(this);
+        this.soundManager = SoundManager.getInstance(this, this.state);
+        this.soundManager.playBackgroundMusic();
 
-        // 🔙 Back Button
-        this.add.text(20, 60, '← Back', {
-            color: '#ffffff'
-        })
-            .setInteractive()
+
+        // ===== MENU BUTTON
+        this.backButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Menu', MAIN_MENU_ITEM_STYLES)
+            .setOrigin(0.5)
+            .setInteractive({useHandCursor: true})
+            .setDepth(1000)
             .on('pointerdown', () => {
+                this.soundManager.playClickSound();
                 this.scene.start('GameScene', { state: this.state });
             });
+
+        this.add.text(gameWidth/2, gameHeight-gameHeight+25, 'Fleet Management', SCENE_HEADING_STYLES).setOrigin(0.5).setDepth(1000);
 
         this.renderShipShop();
         this.renderOwnedShips();
@@ -44,7 +50,7 @@ export default class FleetManagementScene extends Phaser.Scene {
             const btn = this.add.text(20, y,
                 `${type.name} - ${type.cost}`,
                 { color: '#ffffff' }
-            ).setInteractive();
+            ).setInteractive({useHandCursor: true});
 
             btn.on('pointerdown', () => {
                 if (this.state.money < type.cost) return;
@@ -83,11 +89,11 @@ export default class FleetManagementScene extends Phaser.Scene {
 
         this.add.text(20, y - 30, 'Your Fleet', { color: '#00ffcc' });
 
-        this.state.ships.forEach((ship, index) => {
+        this.state.ships.forEach((ship: Ship, index) => {
 
             // Ship label
             this.add.text(20, y,
-                `Ship ${index} | Speed: ${ship.speed} | Cap: ${ship.capacity}`,
+                `#${index} | Type: ${ship.typeId} | Travel Speed: ${ship.speed} | Harvest Rate: ${ship.harvestRate} | Storage Capacity: ${ship.capacity}`,
                 { color: '#ffffff' }
             );
 

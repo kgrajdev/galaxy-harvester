@@ -1,4 +1,4 @@
-import { Ship } from "../models/Ship";
+import {Ship} from "../models/Ship";
 import {getShipScale} from "../utils/scale";
 
 export default class ShipRenderer {
@@ -17,10 +17,12 @@ export default class ShipRenderer {
         v.docked?.destroy();
         v.bar?.destroy();
         v.barBg?.destroy();
+        v.barBgOutline?.destroy();
 
         v.docked = null;
         v.bar = null;
         v.barBg = null;
+        v.barBgOutline = null;
     }
 
     createDocked(ship: Ship, x: number, y: number) {
@@ -31,8 +33,9 @@ export default class ShipRenderer {
             .setDepth(6)
             .setInteractive({ useHandCursor: true });
 
-        const barBg = this.scene.add.rectangle(x, y + 14, 24, 5, 0x000000).setDepth(6);
-        const bar = this.scene.add.rectangle(x - 12, y + 14, 24, 5, 0x00ff00)
+        const barBgOutline = this.scene.add.rectangle(x, y + 25, 28, 9, 0xffffff).setDepth(5);
+        const barBg = this.scene.add.rectangle(x, y + 25, 24, 5, 0x000000).setDepth(6);
+        const bar = this.scene.add.rectangle(x - 12, y + 25, 24, 5, 0x00ff00)
             .setOrigin(0, 0.5)
             .setScale(0, 1)
             .setDepth(7);
@@ -41,7 +44,8 @@ export default class ShipRenderer {
             ...(this.visuals.get(ship.id) || {}),
             docked: sprite,
             bar,
-            barBg
+            barBg,
+            barBgOutline
         });
 
         return sprite;
@@ -94,4 +98,5 @@ export default class ShipRenderer {
 
         v.bar.setScale(ship.cargo / ship.capacity, 1);
     }
+
 }

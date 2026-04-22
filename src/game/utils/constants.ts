@@ -85,7 +85,7 @@ export const NAME_SUFFIXES = [
 
 export const SAVE_KEY = 'galaxy_harvester_game';
 
-export const SCENE_HEADING_STYLES = {fontFamily: 'KenneySpace', align: 'center', fontSize: '35px', color: colors.get('themeLight')};
+export const SCENE_HEADING_STYLES = {fontFamily: 'KenneySpace', align: 'center', fontSize: '30px', color: colors.get('themePrimaryLight')};
 export const MAIN_MENU_ITEM_STYLES = {fontFamily: 'KenneySpace', align: 'center', fontSize: '30px', color: colors.get('themeLight')};
 
 export const GAME_DEBUG = false;
