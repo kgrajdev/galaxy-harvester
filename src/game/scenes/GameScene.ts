@@ -138,7 +138,7 @@ export class GameScene extends Scene {
         // === event listen
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
         // === event listen
-        this.game.events.on('planetInfoPanelCloseClicked', this.closePlanetInfo, this);
+        // this.game.events.on('planetInfoPanelCloseClicked', this.closePlanetInfo, this);
 
         this.shipDetailText = this.add.text(0, 0, '', {
             fontFamily: 'KenneySpace',
@@ -154,9 +154,9 @@ export class GameScene extends Scene {
         this.moneyText.setText(`$${Math.floor(money)}`);
     }
 
-    closePlanetInfo(planetInfoContainer: Phaser.GameObjects.Container) {
-        this.infoPanelManager.slidePanelOut(planetInfoContainer)
-    }
+    // closePlanetInfo(planetInfoContainer: Phaser.GameObjects.Container) {
+    //     this.infoPanelManager.slidePanelOut(planetInfoContainer)
+    // }
 
     // =============================
     // 🌍 PLANETS

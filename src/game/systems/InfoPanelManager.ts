@@ -3,6 +3,7 @@ import ColorScheme from "../utils/color-theme";
 
 export default class InfoPanelManager {
     panelActive: boolean = false
+    activePanel?: Phaser.GameObjects.Container;
     colors = new ColorScheme();
 
     constructor(
@@ -11,8 +12,10 @@ export default class InfoPanelManager {
 
 
     buildPlanetDetails(planet: Planet){
-        if (this.panelActive) return;
-
+        if (this.activePanel) {
+            this.activePanel.destroy();
+            this.panelActive = false;
+        }
         this.panelActive = true;
 
         // === build the panel container
@@ -49,7 +52,8 @@ export default class InfoPanelManager {
 
         infoPanelCloseBtn
             .on('pointerdown', () => {
-                this.scene.game.events.emit('planetInfoPanelCloseClicked', infoPanelContainer);
+                // this.scene.game.events.emit('planetInfoPanelCloseClicked', infoPanelContainer);
+                this.slidePanelOut(infoPanelContainer)
         })
             .on('pointerover', () => {
                 infoPanelCloseBtn.setStyle({
@@ -62,6 +66,7 @@ export default class InfoPanelManager {
                 })
         });
 
+        this.activePanel = infoPanelContainer;
         return infoPanelContainer;
     }
 
@@ -72,7 +77,7 @@ export default class InfoPanelManager {
             targets: infoPanelContainer,
             x: 0,
             y: 0,
-            duration: 250,
+            duration: 150,
             ease: 'Linear',
             onComplete: () => {
                 console.log('info panel opened');
@@ -87,10 +92,13 @@ export default class InfoPanelManager {
             targets: infoPanelContainer,
             x: -this.scene.scale.width,
             y: 0,
-            duration: 200,
+            duration: 150,
             ease: 'Linear',
             onComplete: () => {
-                console.log('info panel closed');
+                // cleanup after closing
+                this.panelActive = false;
+                infoPanelContainer.destroy();
+                this.activePanel = undefined;
             }
         });
     }
