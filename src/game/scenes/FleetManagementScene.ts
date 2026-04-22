@@ -37,7 +37,7 @@ export default class FleetManagementScene extends Phaser.Scene {
                 // this.scene.start('GameScene', { state: this.state });
             });
 
-        this.moneyText = this.add.text(this.backButton.x+this.backButton.width+50, 25, `$${this.state.money}`, MAIN_MENU_ITEM_STYLES)
+        this.moneyText = this.add.text(this.backButton.x+this.backButton.width+50, 25, `$${Math.floor(this.state.money)}`, MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
             .setDepth(1000);
 
@@ -115,7 +115,7 @@ export default class FleetManagementScene extends Phaser.Scene {
             ).setInteractive({useHandCursor: true});
 
             upgradeBtn.on('pointerdown', () => {
-                const cost = 500;
+                const cost = 25;
 
                 if (this.state.money < cost) return;
 
@@ -133,7 +133,7 @@ export default class FleetManagementScene extends Phaser.Scene {
             // 🤖 AutoPilot Button
             const autoText = ship.autoPilot
                 ? '[ Auto: ON ]'
-                : '[ Enable Auto: 5000 ]';
+                : '[ Enable ]';
 
             const autoBtn = this.add.text(upgradeBtn.x+upgradeBtn.width+45, y, autoText, {
                 color: ship.autoPilot ? '#00ffcc' : '#ffaa00'
@@ -142,7 +142,7 @@ export default class FleetManagementScene extends Phaser.Scene {
             autoBtn.on('pointerdown', () => {
                 if (ship.autoPilot) return;
 
-                const cost = 5000;
+                const cost = 50;
 
                 if (this.state.money < cost) return;
 
