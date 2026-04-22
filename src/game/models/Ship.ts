@@ -18,5 +18,5 @@ export type Ship = {
     actionDuration: number;
 
     autoPilot?: boolean;
-    autoPilotReadyAt?: number;
+    rechargeTime: number;
 };

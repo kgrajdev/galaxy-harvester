@@ -27,10 +27,12 @@ export const SHIP_TYPES = [
         id: 'scout',
         name: 'Scout',
         description: 'Fast and light — perfect for short hops.',
-        cost: 2500,        // starter ship
-        speed: 220,        // px/sec
-        storage: 50,       // resource units
-        harvestRate: 10,   // units/second
+        cost: 2500,
+        speed: 220,
+        storage: 50,
+        harvestRate: 10,
+        autoPilot: false,
+        rechargeTime: 2
     },
     {
         id: 'freighter',
@@ -40,6 +42,8 @@ export const SHIP_TYPES = [
         speed: 120,
         storage: 200,
         harvestRate: 18,
+        autoPilot: false,
+        rechargeTime: 4
     },
     {
         id: 'interceptor',
@@ -49,20 +53,24 @@ export const SHIP_TYPES = [
         speed: 350,
         storage: 80,
         harvestRate: 12,
+        autoPilot: false,
+        rechargeTime: 5
     },
     {
         id: 'harvester',
         name: 'Harvester',
         description: 'Purpose-built extraction rig.',
-        cost: 8000,
+        cost: 80000,
         speed: 90,
         storage: 400,
         harvestRate: 40,
+        autoPilot: false,
+        rechargeTime: 10
     },
 ];
 
 export const UPGRADE_TIERS = {
-    speed:   [1.0, 1.25, 1.5, 2.0],  // multipliers per tier
+    speed:   [1.0, 1.25, 1.5, 2.0],
     storage: [1.0, 1.5,  2.0, 3.0],
     harvest: [1.0, 1.3,  1.7, 2.5],
 };

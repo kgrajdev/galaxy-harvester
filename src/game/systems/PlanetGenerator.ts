@@ -8,8 +8,8 @@ export function generatePlanetData(gameWidth: number, gameHeight: number) {
     const BASE_SIZE = 1024;
     const isMobile = gameWidth < 600;
 
-    const SCALE_MIN = isMobile ? 0.05 : 0.15;
-    const SCALE_MAX = isMobile ? 0.15 : 0.25;
+    const SCALE_MIN = isMobile ? 0.03 : 0.10;
+    const SCALE_MAX = isMobile ? 0.10 : 0.16;
 
     const scale = Phaser.Math.FloatBetween(SCALE_MIN, SCALE_MAX);
     const radius = (BASE_SIZE * scale) / 2;

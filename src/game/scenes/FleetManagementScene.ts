@@ -76,8 +76,8 @@ export default class FleetManagementScene extends Phaser.Scene {
                     cargo: 0,
                     actionStart: 0,
                     actionDuration: 0,
-                    autoPilot: false,
-                    autoPilotReadyAt: undefined // ✅ FIX
+                    autoPilot: type.autoPilot,
+                    rechargeTime: type.rechargeTime
                 };
 
                 this.state.ships.push(newShip);

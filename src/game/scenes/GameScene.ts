@@ -110,6 +110,7 @@ export class GameScene extends Scene {
             this.shipManager.spawnStarterShip();
             this.renderShips();
         }
+        this.shipManager.initializeShips(this.time.now);
 
         // ===== LISTEN FOR NEW STATION =====
         this.events.on('stationPlaced', () => {
@@ -143,6 +144,7 @@ export class GameScene extends Scene {
         })
             .setOrigin(0, 0.5)
             .setDepth(1000);
+
     }
 
 
@@ -179,11 +181,11 @@ export class GameScene extends Scene {
                 planet.name,
                 {
                     fontFamily: 'KenneySpace',
-                    fontSize: '15px',
+                    fontSize: '10px',
                     color: '#ffffff',
                     fontStyle: 'bold',
-                    padding: { x: 8, y: 4 },
-                    backgroundColor: 'rgba(0,0,0,0.6)'
+                    padding: { x: 18, y: 12 },
+                    backgroundColor: 'rgba(0,0,0,0.1)'
                 }
             )
                 .setOrigin(0.5)
@@ -239,6 +241,7 @@ export class GameScene extends Scene {
 
     toggleShip(ship: Ship) {
         const visuals = this.shipRenderer.getVisual(ship.id);
+        if (ship.state === 'harvesting') return; // prevent from jump-starting travel when harvesting
 
         if (ship.state === 'selected') {
 
@@ -246,7 +249,7 @@ export class GameScene extends Scene {
                 // restart charging
                 ship.state = 'charging';
                 ship.actionStart = this.time.now;
-                ship.actionDuration = 1.5;
+                ship.actionDuration = ship.rechargeTime;
                 ship.progress = 0;
             } else {
                 ship.state = 'idle';
@@ -283,12 +286,6 @@ export class GameScene extends Scene {
         } else {
             return;
         }
-    }
-
-    clearDockedShips() {
-        this.state.ships.forEach(ship => {
-            this.shipRenderer.removeDocked(ship);
-        });
     }
 
     onPlanetClicked(planet: Planet) {
@@ -364,20 +361,21 @@ export class GameScene extends Scene {
         const station = this.state.station;
         if (!station) return;
 
-        this.state.ships.forEach(ship=> {
-            if (!ship.targetPlanetId) return;
+        this.state.ships.forEach(ship => {
 
-            const planet = this.state.planets.find(p => p.id === ship.targetPlanetId);
-            if (!planet) return;
+            const planet = ship.targetPlanetId
+                ? this.state.planets.find(p => p.id === ship.targetPlanetId)
+                : null;
 
-            if (ship.state === 'traveling') {
+            if (ship.state === 'traveling' && planet) {
                 this.shipRenderer.updateTravel(ship, station, planet);
             }
 
-            if (ship.state === 'returning') {
+            if (ship.state === 'returning' && planet) {
                 this.shipRenderer.updateTravel(ship, planet, station);
             }
 
+            // ALWAYS allow bar updates
             if (ship.state === 'harvesting' || ship.state === 'charging') {
                 this.shipRenderer.updateBar(ship);
             }

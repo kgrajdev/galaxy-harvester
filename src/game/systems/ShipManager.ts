@@ -15,9 +15,6 @@ export default class ShipManager {
     update(time: number) {
         this.state.ships.forEach(ship => {
 
-            // =============================
-            // 🤖 AUTOPILOT AFTER CHARGING
-            // =============================
             if (ship.state === 'charging') {
                 const elapsed = (time - ship.actionStart) / 1000;
 
@@ -31,9 +28,12 @@ export default class ShipManager {
 
                     this.onStateChange(ship);
                 } else {
-                    ship.progress = elapsed / ship.actionDuration;
+                    ship.progress = Phaser.Math.Clamp(
+                        elapsed / ship.actionDuration,
+                        0,
+                        1
+                    );
                 }
-
                 return;
             }
 
@@ -62,7 +62,6 @@ export default class ShipManager {
         const station = this.getStation();
         if (!station) return;
 
-        this.onStateChange(ship); // ensure clean transition
 
         const distance = Phaser.Math.Distance.Between(
             station.x, station.y,
@@ -148,7 +147,7 @@ export default class ShipManager {
         if (ship.autoPilot) {
             ship.state = 'charging';
             ship.actionStart = this.game.loop.now;
-            ship.actionDuration = 1.5;
+            ship.actionDuration = ship.rechargeTime;
             ship.progress = 0;
         } else {
             ship.state = 'idle';
@@ -175,9 +174,29 @@ export default class ShipManager {
             actionStart: 0,
             actionDuration: 0,
             autoPilot: false,
-            autoPilotReadyAt: 1500
+            rechargeTime: 2
         });
 
         this.saveSystem.save(this.state);
+    }
+    initializeShips(time: number) {
+        this.state.ships.forEach(ship => {
+
+            // 🚨 FIX charging ships after reload
+            if (ship.state === 'charging') {
+                ship.actionStart = time;
+                ship.progress = 0;
+            }
+
+            // restart autopilot loop
+            if (ship.autoPilot && ship.state === 'idle') {
+                ship.state = 'charging';
+                ship.actionStart = time;
+                ship.actionDuration = ship.rechargeTime;
+                ship.progress = 0;
+
+                this.onStateChange(ship);
+            }
+        });
     }
 }

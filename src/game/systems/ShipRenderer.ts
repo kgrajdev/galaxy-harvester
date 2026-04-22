@@ -54,10 +54,14 @@ export default class ShipRenderer {
             barBgOutline
         });
 
+        this.updateBar(ship);
+
         return sprite;
     }
 
     createTravelShip(ship: Ship, from: { x: number, y: number }) {
+        this.destroyTravel(ship);
+
         const texture = `ship-${ship.typeId}`;
 
         const sprite = this.scene.add.image(from.x, from.y, texture)
@@ -103,7 +107,8 @@ export default class ShipRenderer {
 
         // progress-based fill
         if (ship.state === 'charging') {
-            v.bar.setScale(ship.progress, 1);
+            const progress = Phaser.Math.Clamp(ship.progress, 0, 1);
+            v.bar.setScale(progress, 1);
             v.bar.setFillStyle(0xffff00); // yellow
         } else {
             v.bar.setScale(ship.cargo / ship.capacity, 1);
