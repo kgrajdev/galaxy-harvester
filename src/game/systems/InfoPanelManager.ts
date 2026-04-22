@@ -57,7 +57,9 @@ export default class InfoPanelManager {
                 })
         })
             .on('pointerout', () => {
-                color: this.colors.get('themePrimaryLight')
+                infoPanelCloseBtn.setStyle({
+                    color: this.colors.get('themeLight')
+                })
         });
 
         return infoPanelContainer;
