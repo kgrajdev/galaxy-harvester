@@ -97,7 +97,7 @@ export class GameScene extends Scene {
             this.state,
             () => this.saveSystem.save(this.state),
         );
-        this.stationPlacement.enable();
+        this.stationPlacement.enableStationPlacement();
         this.stationPlacement.renderStation(this);
 
         // ==== initialise info panel
@@ -122,7 +122,6 @@ export class GameScene extends Scene {
             .setDepth(1000);
         this.updateMoneyUI(this.state.money);
 
-        // 🚀 FLEET BUTTON (next to money)
         this.fleetButton = this.add.text(this.moneyText.x+this.moneyText.width+50, 25, 'Fleet', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
             .setDepth(1000)
@@ -138,6 +137,8 @@ export class GameScene extends Scene {
         this.shipDetailText = this.add.text(0, 0, '', {
             fontFamily: 'KenneySpace',
             color: '#ffffff',
+            backgroundColor: '#000000',
+            padding: { left: 10, right: 10, top: 15, bottom: 15 },
             fontSize: '20px'
         })
             .setOrigin(0, 0.5)
@@ -146,13 +147,9 @@ export class GameScene extends Scene {
 
 
     updateMoneyUI(money: number) {
-        if (!this.moneyText || !this.moneyText.scene) return; // ✅ prevent crash
+        if (!this.moneyText || !this.moneyText.scene) return;
         this.moneyText.setText(`$${Math.floor(money)}`);
     }
-
-    // =============================
-    // 🌍 PLANETS
-    // =============================
 
     renderPlanets() {
         let planetGlow: Phaser.FX.Glow;
@@ -214,16 +211,29 @@ export class GameScene extends Scene {
 
         this.state.ships.forEach((ship, i) => {
 
-            // ✅ INCLUDE CHARGING
             if (ship.state !== 'idle' && ship.state !== 'charging') return;
 
-            const sprite = this.shipRenderer.createDocked(
+            this.shipRenderer.createDocked(
                 ship,
-                station.x + 33 + (i * 50),
-                station.y
+                station.x + 69 + (i * 50),
+                station.y,
+                (s) => this.toggleShip(s)
             );
 
-            sprite.on('pointerdown', () => this.toggleShip(ship));
+        });
+    }
+
+    clearSelectedShip(exceptId?: string) {
+        this.state.ships.forEach(s => {
+            if (s.id !== exceptId && s.state === 'selected') {
+                s.state = 'idle';
+
+                const visuals = this.shipRenderer.getVisual(s.id);
+                visuals?.docked?.clearTint();
+
+                // optional: reset UI
+                this.toggleShipDetails(s, false);
+            }
         });
     }
 
@@ -231,7 +241,6 @@ export class GameScene extends Scene {
         const visuals = this.shipRenderer.getVisual(ship.id);
 
         if (ship.state === 'selected') {
-            // 🔽 DESELECT
 
             if (ship.autoPilot) {
                 // restart charging
@@ -247,7 +256,7 @@ export class GameScene extends Scene {
             this.toggleShipDetails(ship, false);
 
         } else {
-            // 🔼 SELECT
+            this.clearSelectedShip(ship.id);
 
             // interrupt charging
             if (ship.state === 'charging') {
@@ -283,8 +292,6 @@ export class GameScene extends Scene {
     }
 
     onPlanetClicked(planet: Planet) {
-        // === if clicked on a planet while a ship IS selected, trigger the ship travel to said planet,
-        // === in clicked on a planet while no ship is selected, open the info panel
         const ship = this.state.ships.find(s => s.state === 'selected');
         if (ship) {
             this.shipManager.sendShip(ship, planet, this.time.now);
@@ -309,8 +316,14 @@ export class GameScene extends Scene {
 
             case 'harvesting':
                 if (!planet) return;
+                const index = this.state.ships.findIndex(s => s.id === ship.id);
                 this.shipRenderer.destroyTravel(ship);
-                this.shipRenderer.createDocked(ship, planet.x, planet.y + 32);
+                this.shipRenderer.createDocked(
+                    ship,
+                    planet.x - planet.radius/2 + (index * 50),
+                    planet.y + 32,
+                    (s) => this.toggleShip(s)
+                );
                 break;
 
             case 'returning':
@@ -320,15 +333,19 @@ export class GameScene extends Scene {
                 break;
 
             case 'idle':
+            case 'charging':
                 this.shipRenderer.destroyTravel(ship);
-                this.clearDockedShips();
-                this.renderShips();
-                break;
 
-            case 'charging': // ✅ IMPORTANT
-                this.shipRenderer.destroyTravel(ship);
-                this.clearDockedShips();
-                this.renderShips();
+                if (station) {
+                    const index = this.state.ships.findIndex(s => s.id === ship.id);
+
+                    this.shipRenderer.createDocked(
+                        ship,
+                        station.x + 33 + (index * 50),
+                        station.y,
+                        (s) => this.toggleShip(s)
+                    );
+                }
                 break;
         }
     }
@@ -340,10 +357,6 @@ export class GameScene extends Scene {
     destroy() {
         this.game.events.off('moneyChanged', this.updateMoneyUI, this);
     }
-
-    // =============================
-    // 🔄 UPDATE LOOP
-    // =============================
 
     update(time: number) {
         this.shipManager.update(time);

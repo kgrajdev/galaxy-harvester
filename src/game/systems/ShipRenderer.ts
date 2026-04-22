@@ -25,8 +25,7 @@ export default class ShipRenderer {
         v.barBgOutline = null;
     }
 
-    createDocked(ship: Ship, x: number, y: number) {
-        // ✅ PREVENT DUPLICATES
+    createDocked(ship: Ship, x: number, y: number, onClick?: (ship: Ship) => void) {
         this.removeDocked(ship);
 
         const texture = `ship-${ship.typeId}`;
@@ -35,6 +34,10 @@ export default class ShipRenderer {
             .setScale(getShipScale(this.scene, 'docked'))
             .setDepth(6)
             .setInteractive({ useHandCursor: true });
+
+        if (onClick) {
+            sprite.on('pointerdown', () => onClick(ship));
+        }
 
         const barBgOutline = this.scene.add.rectangle(x, y + 25, 28, 9, 0xffffff).setDepth(5);
         const barBg = this.scene.add.rectangle(x, y + 25, 24, 5, 0x000000).setDepth(6);
@@ -75,7 +78,6 @@ export default class ShipRenderer {
         v.travel.x = Phaser.Math.Linear(from.x, to.x, ship.progress);
         v.travel.y = Phaser.Math.Linear(from.y, to.y, ship.progress);
 
-        // ✅ ROTATION (face destination)
         const angle = Phaser.Math.Angle.Between(
             v.travel.x,
             v.travel.y,

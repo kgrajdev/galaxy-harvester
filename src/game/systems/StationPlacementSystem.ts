@@ -13,7 +13,7 @@ export default class StationPlacementSystem {
         private save: () => void
     ) {}
 
-    enable() {
+    enableStationPlacement() {
         this.selectedTexture = Phaser.Utils.Array.GetRandom(this.textures);
 
         this.scene.input.on('pointerdown', this.handleClick, this);

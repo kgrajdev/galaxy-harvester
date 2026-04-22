@@ -57,7 +57,7 @@ export default class ShipManager {
     }
 
     sendShip(ship: Ship, planet: any, time: number) {
-        if (ship.state === 'traveling') return; // ✅ GUARD
+        if (ship.state === 'traveling') return;
 
         const station = this.getStation();
         if (!station) return;
