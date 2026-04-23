@@ -1,7 +1,7 @@
 import { Ship } from "../models/Ship";
 import GameState from "../models/GameState";
 import SaveSystem from "./SaveSystem";
-import {RESOURCE_TYPES} from "../utils/constants";
+import {AUTOPILOT_COST, RESOURCE_TYPES, SHIP_TYPES, UPGRADE_TIERS} from "../utils/constants";
 
 export default class ShipManager {
     constructor(
@@ -45,7 +45,11 @@ export default class ShipManager {
             if (elapsed >= ship.actionDuration) {
                 this.advance(ship, time);
             } else {
-                ship.progress = elapsed / ship.actionDuration;
+                ship.progress = Phaser.Math.Clamp(
+                    elapsed / ship.actionDuration,
+                    0,
+                    1
+                );
 
                 if (ship.state === 'harvesting') {
                     ship.cargo = Math.min(
@@ -155,7 +159,7 @@ export default class ShipManager {
 
         ship.targetPlanetId = null;
         ship.cargo = 0;
-        ship.resourceId = '';
+        ship.resourceId = null;
 
         if (ship.autoPilot) {
             ship.state = 'charging';
@@ -182,14 +186,15 @@ export default class ShipManager {
             speed: 220,
             capacity: 50,
             harvestRate: 10,
-            speedLevel: 1,
-            storageLevel: 1,
-            harvestLevel: 1,
+            speedLevel: 0,
+            storageLevel: 0,
+            harvestLevel: 0,
             progress: 0,
             cargo: 0,
             actionStart: 0,
             actionDuration: 0,
             autoPilot: false,
+            autoPilotCost: AUTOPILOT_COST,
             rechargeTime: 2
         });
 
@@ -198,7 +203,9 @@ export default class ShipManager {
     initializeShips(time: number) {
         this.state.ships.forEach(ship => {
 
-            // 🚨 FIX charging ships after reload
+            this.applyUpgrades(ship);
+
+            // charging ships after reload
             if (ship.state === 'charging') {
                 ship.actionStart = time;
                 ship.progress = 0;
@@ -214,5 +221,14 @@ export default class ShipManager {
                 this.onStateChange(ship);
             }
         });
+    }
+
+    applyUpgrades(ship: Ship) {
+        const base = SHIP_TYPES.find(t => t.id === ship.typeId);
+        if (!base) return;
+
+        ship.speed = base.speed * UPGRADE_TIERS.speed[ship.speedLevel];
+        ship.capacity = base.storage * UPGRADE_TIERS.storage[ship.storageLevel];
+        ship.harvestRate = base.harvestRate * UPGRADE_TIERS.harvest[ship.harvestLevel];
     }
 }

@@ -11,7 +11,7 @@ export const PLANET_LAYERS = {
 
 export const PLANET_COUNT = 5; // planets per map
 
-export const STARTING_MONEY = 5000;
+export const STARTING_MONEY = 0;
 
 export const RESOURCE_TYPES = [
     { id: 'carbon',    name: 'Carbon',         value: 5 },
@@ -22,7 +22,7 @@ export const RESOURCE_TYPES = [
     { id: 'dark',      name: 'Dark Matter',    value: 30 }
 ];
 
-export const MAX_SHIPS = 8;
+export const MAX_SHIPS = 4;
 export const SHIP_TYPES = [
     {
         id: 'scout',
@@ -41,8 +41,8 @@ export const SHIP_TYPES = [
         description: 'Slow but carries a hefty load.',
         cost: 3500,
         speed: 120,
-        storage: 200,
-        harvestRate: 18,
+        storage: 150,
+        harvestRate: 14,
         autoPilot: false,
         rechargeTime: 4
     },
@@ -61,7 +61,7 @@ export const SHIP_TYPES = [
         id: 'harvester',
         name: 'Harvester',
         description: 'Purpose-built extraction rig.',
-        cost: 80000,
+        cost: 40000,
         speed: 90,
         storage: 400,
         harvestRate: 40,
@@ -77,12 +77,12 @@ export const UPGRADE_TIERS = {
 };
 
 export const UPGRADE_COSTS = {
-    speed:   [0, 1000, 2500, 5000],
-    storage: [0, 800,  2000, 4500],
-    harvest: [0, 600,  1800, 4000],
+    speed:   [0, 2000, 6000, 12000],
+    storage: [0, 2500, 7000, 15000],
+    harvest: [0, 1800, 5000, 11000],
 };
 
-export const AUTOPILOT_COST = 50;
+export const AUTOPILOT_COST = 20000;
 
 // Planet name generators
 export const NAME_PREFIXES = [

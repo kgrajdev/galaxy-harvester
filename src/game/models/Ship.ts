@@ -16,11 +16,12 @@ export type Ship = {
 
     progress: number;
     cargo: number;
-    resourceId?: string;
+    resourceId?: string | null;
 
     actionStart: number;
     actionDuration: number;
 
     autoPilot?: boolean;
+    autoPilotCost?: number
     rechargeTime: number;
 };

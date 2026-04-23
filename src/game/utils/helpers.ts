@@ -35,3 +35,8 @@ export function createBackground(scene: Phaser.Scene, gameWidth: number, gameHei
 export function openScene(sceneName: string, scene: Phaser.Scene) {
     fadeOutScene(sceneName, scene);
 }
+
+export const CURSORS = {
+    default: 'url(assets/ui/pointer_scifi_a.png) 0 0, auto',
+    disabled: 'url(assets/ui/disabled.png) 0 0, not-allowed',
+};

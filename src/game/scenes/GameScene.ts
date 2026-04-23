@@ -17,12 +17,14 @@ import {Ship} from "../models/Ship";
 import Planet from "../models/Planet";
 import {showDebugSafeZone} from "../utils/debug";
 import InfoPanelManager from "../systems/InfoPanelManager";
+import formatMoneyNumber from "../utils/format-money-number";
+import CursorManager from "../systems/CursorManager";
 
 export class GameScene extends Scene {
     soundManager!: SoundManager;
     state!: GameState;
     saveSystem = new SaveSystem();
-
+    cursorManager: CursorManager;
     colors = new ColorScheme();
     menuButton!: Phaser.GameObjects.Text;
     moneyText!: Phaser.GameObjects.Text;
@@ -41,8 +43,9 @@ export class GameScene extends Scene {
     create(): void {
         const { gameWidth, gameHeight } = fadeInScene(this);
         this.input.setTopOnly(true);
-
         this.state = this.registry.get('gameState');
+        this.cursorManager = new CursorManager(this);
+        this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
 
         // ===== SETUP SOUND =====
         this.soundManager = SoundManager.getInstance(this, this.state);
@@ -97,6 +100,7 @@ export class GameScene extends Scene {
             this.state,
             () => this.saveSystem.save(this.state),
         );
+        // todo - add welcome thing before allowing the user to place station
         this.stationPlacement.enableStationPlacement();
         this.stationPlacement.renderStation(this);
 
@@ -158,7 +162,7 @@ export class GameScene extends Scene {
             this.spawnMoneyText(data.earned);
         }
 
-        this.moneyText.setText(`$${Math.floor(data.balance)}`);
+        this.moneyText.setText(`$${formatMoneyNumber.format(data.balance)}`);
     }
 
     renderPlanets() {
@@ -227,6 +231,7 @@ export class GameScene extends Scene {
                 ship,
                 station.x + 69 + (i * 50),
                 station.y,
+                this.cursorManager,
                 (s) => this.toggleShip(s)
             );
 
@@ -316,7 +321,6 @@ export class GameScene extends Scene {
             case 'traveling':
                 this.shipRenderer.removeDocked(ship);
                 this.shipRenderer.createTravelShip(ship, station);
-                this.input.setDefaultCursor('default');
                 break;
 
             case 'harvesting':
@@ -327,6 +331,7 @@ export class GameScene extends Scene {
                     ship,
                     planet.x - planet.radius/2 + (index * 50),
                     planet.y + 32,
+                    this.cursorManager,
                     (s) => this.toggleShip(s)
                 );
                 break;
@@ -348,20 +353,13 @@ export class GameScene extends Scene {
                         ship,
                         station.x + 33 + (index * 50),
                         station.y,
+                        this.cursorManager,
                         (s) => this.toggleShip(s)
                     );
                 }
                 break;
         }
     }
-
-    // shutdown() {
-    //     this.game.events.off('moneyChanged', this.updateMoneyUI, this);
-    // }
-    //
-    // destroy() {
-    //     this.game.events.off('moneyChanged', this.updateMoneyUI, this);
-    // }
 
     update(time: number) {
         this.shipManager.update(time);
@@ -394,7 +392,7 @@ export class GameScene extends Scene {
         const x = this.moneyText.x;
         const y = this.moneyText.y + 100;
 
-        const text = this.add.text(x, y, `+${Math.floor(amount)}`, {
+        const text = this.add.text(x, y, `+${formatMoneyNumber.format(amount)}`, {
             fontFamily: 'KenneySpace',
             fontSize: '20px',
             color: '#00ff88'

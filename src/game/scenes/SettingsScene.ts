@@ -2,18 +2,18 @@ import {Scene} from "phaser";
 import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
 import ColorScheme from "../utils/color-theme";
-import {MAIN_MENU_ITEM_STYLES} from "../utils/constants";
 import {openScene} from "../utils/helpers";
 import GameState from "../models/GameState";
 import {getScale} from "../utils/scale";
+import CursorManager from "../systems/CursorManager";
+import SaveSystem from "../systems/SaveSystem";
 
 export class SettingsScene extends Scene {
     soundManager!: SoundManager;
     state!: GameState;
-
     colors = new ColorScheme();
-
-    menuButton!: Phaser.GameObjects.Text;
+    cursorManager: CursorManager;
+    backButton!: Phaser.GameObjects.Text;
     musicLabel!: Phaser.GameObjects.Text;
     musicToggle!: Phaser.GameObjects.Text;
     sfxLabel!: Phaser.GameObjects.Text;
@@ -24,6 +24,7 @@ export class SettingsScene extends Scene {
     volumeBarFill!: Phaser.GameObjects.Graphics;
     volumeUp!: Phaser.GameObjects.Text;
     volumeDown!: Phaser.GameObjects.Text;
+    gameDataReset!: Phaser.GameObjects.Text;
 
     constructor() {
         super('SettingsScene');
@@ -31,32 +32,60 @@ export class SettingsScene extends Scene {
 
     create(): void {
         const {gameWidth, gameHeight} = fadeInScene(this);
-        const verticalItemSpacing = 100;
+        const saveSystem = new SaveSystem();
+        this.cursorManager = new CursorManager(this);
+        this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
+
+        const verticalItemSpacing = 30;
         this.state = this.registry.get('gameState');
         this.soundManager = SoundManager.getInstance(this, this.state);
         this.soundManager.playBackgroundMusic();
 
         // ===== MENU BUTTON
-        this.menuButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Back', MAIN_MENU_ITEM_STYLES)
-            .setOrigin(0.5)
-            .setInteractive({useHandCursor: true})
-            .setDepth(1000)
-            .on('pointerdown', () => {
-                this.soundManager.playClickSound();
-                openScene('MainMenuScene', this);
+        this.backButton = this.add.text(gameWidth - gameWidth + 25, gameHeight - gameHeight + 25, 'Back', {
+            fontFamily: 'KenneyFutureNarrow',
+            fontSize: `${Math.round(40 * getScale(this))}px`,
+            color: this.colors.get('themeLight')
+        })
+            .setOrigin(0, 0.5)
+            .setInteractive({useHandCursor: false});
+        this.cursorManager.bindInteractive(this.backButton);
+        this.backButton.on('pointerdown', () => {
+            this.soundManager.playClickSound();
+            openScene('MainMenuScene', this);
+        }).on('pointerover', () => {
+            this.backButton.setStyle({
+                color: this.colors.get('themePrimaryLight')
             });
+        }).on('pointerout', () => {
+            this.backButton.setStyle({
+                color: this.colors.get('themeLight')
+            });
+        });
 
         // ===== MUSIC TOGGLE
-        this.musicLabel = this.add.text(gameWidth-gameWidth+50*getScale(this), gameHeight-gameHeight+250*getScale(this), 'Music:', {fontFamily: 'KenneySpace', align: 'center', fontSize: '20px', color: this.colors.get('themeLight')}).setDepth(2);
-        this.musicToggle = this.add.text(this.musicLabel.x+this.musicLabel.width+25, this.musicLabel.y,
+        this.musicLabel = this.add.text(gameWidth - gameWidth + 20, this.backButton.y + 55, 'Music:', {
+            fontFamily: 'KenneyFutureNarrow',
+            align: 'center',
+            fontSize: `${Math.round(25 * getScale(this))}px`,
+            color: this.colors.get('themeLight')
+        })
+            .setOrigin(0, 0.5)
+            .setDepth(2);
+        this.musicToggle = this.add.text(this.musicLabel.x + this.musicLabel.width + 25, this.musicLabel.y,
             this.state.gameSettings.isBgMusicOn ? 'ON' : 'OFF',
             {
-                fontFamily: 'KenneySpace', align: 'center', fontSize: '20px',
+                fontSize: `${Math.round(25 * getScale(this))}px`,
+                fontFamily: 'KenneyFutureNarrow', align: 'center',
                 color: this.colors.get(
                     this.state.gameSettings.isBgMusicOn ? 'themeSuccess' : 'themeError'
                 )
             }
-        ).setInteractive({useHandCursor: true});
+        )
+            .setOrigin(0, 0.5)
+            .setDepth(2)
+            .setInteractive({useHandCursor: false});
+        this.cursorManager.bindInteractive(this.musicToggle);
         this.musicToggle
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
@@ -81,16 +110,28 @@ export class SettingsScene extends Scene {
             });
 
         // ===== SFX TOGGLE
-        this.sfxLabel = this.add.text(this.musicLabel.x, this.musicLabel.y+verticalItemSpacing*getScale(this), 'SFX:', {fontFamily: 'KenneySpace', align: 'center', fontSize: '20px', color: this.colors.get('themeLight')}).setDepth(2);
-        this.sfxToggle = this.add.text(this.sfxLabel.x+this.sfxLabel.width+25, this.sfxLabel.y,
+        this.sfxLabel = this.add.text(this.musicLabel.x, this.musicLabel.y + verticalItemSpacing * getScale(this), 'SFX:', {
+            fontFamily: 'KenneyFutureNarrow',
+            align: 'center',
+            fontSize: `${Math.round(25 * getScale(this))}px`,
+            color: this.colors.get('themeLight')
+        })
+            .setOrigin(0, 0.5)
+            .setDepth(2);
+        this.sfxToggle = this.add.text(this.sfxLabel.x + this.sfxLabel.width + 25, this.sfxLabel.y,
             this.state.gameSettings.isSoundEffectsOn ? 'ON' : 'OFF',
             {
-                fontFamily: 'KenneySpace', align: 'center', fontSize: '20px',
+                fontSize: `${Math.round(25 * getScale(this))}px`,
+                fontFamily: 'KenneyFutureNarrow', align: 'center',
                 color: this.colors.get(
                     this.state.gameSettings.isSoundEffectsOn ? 'themeSuccess' : 'themeError'
                 )
             }
-        ).setInteractive({useHandCursor: true});
+        )
+            .setOrigin(0, 0.5)
+            .setDepth(2)
+            .setInteractive({useHandCursor: false});
+        this.cursorManager.bindInteractive(this.sfxToggle);
         this.sfxToggle
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
@@ -120,12 +161,13 @@ export class SettingsScene extends Scene {
             this.sfxLabel.y + verticalItemSpacing * getScale(this),
             'Volume:',
             {
-                fontFamily: 'KenneySpace',
+                fontFamily: 'KenneyFutureNarrow',
                 align: 'center',
-                fontSize: '20px',
+                fontSize: `${Math.round(25 * getScale(this))}px`,
                 color: this.colors.get('themeLight')
-            }
-        ).setDepth(2);
+            })
+            .setOrigin(0, 0.5)
+            .setDepth(2);
 
         // ===== CURRENT VOLUME
         let currentVolume = this.state.gameSettings.bgMusicVolume;
@@ -135,16 +177,17 @@ export class SettingsScene extends Scene {
             this.volumeLabel.y,
             `${Math.round(currentVolume * 100)}%`,
             {
-                fontFamily: 'KenneySpace',
-                align: 'center',
-                fontSize: '20px',
+                fontSize: `${Math.round(25 * getScale(this))}px`,
+                fontFamily: 'KenneyFutureNarrow', align: 'center',
                 color: this.colors.get('themeLight')
             }
-        ).setDepth(2);
+        )
+            .setOrigin(0, 0.5)
+            .setDepth(2);
 
         // ===== BAR SETUP
         const barWidth = 444 * getScale(this);
-        const barHeight = 40 * getScale(this);
+        const barHeight = 20 * getScale(this);
 
         const barX = this.volumeLabel.x;
         const barY = this.volumeLabel.y + verticalItemSpacing * getScale(this);
@@ -186,13 +229,16 @@ export class SettingsScene extends Scene {
             barY + barHeight + 15 * getScale(this),
             '+ Volume',
             {
-                fontFamily: 'KenneySpace',
+                fontSize: `${Math.round(25 * getScale(this))}px`,
+                fontFamily: 'KenneyFutureNarrow',
                 align: 'center',
-                fontSize: '20px',
                 color: this.colors.get('themeSuccess')
             }
-        ).setInteractive({useHandCursor: true}).setDepth(2);
-
+        )
+            .setOrigin(0, 0.5)
+            .setDepth(2)
+            .setInteractive({useHandCursor: false});
+        this.cursorManager.bindInteractive(this.volumeUp);
         this.volumeUp
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
@@ -215,17 +261,20 @@ export class SettingsScene extends Scene {
 
         // ===== - BUTTON
         this.volumeDown = this.add.text(
-            this.volumeUp.x + this.volumeUp.width + 25,
+            this.volumeUp.x + this.volumeUp.width + 30,
             this.volumeUp.y,
             '- Volume',
             {
-                fontFamily: 'KenneySpace',
+                fontSize: `${Math.round(25 * getScale(this))}px`,
+                fontFamily: 'KenneyFutureNarrow',
                 align: 'center',
-                fontSize: '20px',
                 color: this.colors.get('themeError')
             }
-        ).setInteractive({useHandCursor: true}).setDepth(2);
-
+        )
+            .setOrigin(0, 0.5)
+            .setDepth(2)
+            .setInteractive({useHandCursor: false});
+        this.cursorManager.bindInteractive(this.volumeDown);
         this.volumeDown
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
@@ -242,6 +291,35 @@ export class SettingsScene extends Scene {
             })
             .on('pointerout', () => {
                 this.volumeDown.setStyle({
+                    color: this.colors.get('themeError')
+                });
+            });
+
+        const settingsDivider = this.add.rectangle(0, this.volumeUp.y+30, gameWidth,5,0xffffff);
+
+        this.gameDataReset = this.add.text(settingsDivider.x+40, settingsDivider.y+30, 'Reset Game', {
+            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontFamily: 'KenneyFutureNarrow',
+            align: 'center',
+            color: this.colors.get('themeError')
+        })
+            .setOrigin(0, 0.5)
+            .setDepth(2)
+            .setInteractive({useHandCursor: false});
+        this.cursorManager.bindInteractive(this.gameDataReset);
+        this.gameDataReset
+            .on('pointerdown', () => {
+                this.soundManager.playClickSound();
+                saveSystem.hardReset();
+                openScene('MainMenuScene', this);
+            })
+            .on('pointerover', () => {
+                this.gameDataReset.setStyle({
+                    color: this.colors.get('themeErrorLight')
+                });
+            })
+            .on('pointerout', () => {
+                this.gameDataReset.setStyle({
                     color: this.colors.get('themeError')
                 });
             });
