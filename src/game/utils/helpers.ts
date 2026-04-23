@@ -27,6 +27,11 @@ export function createStarfield(scene: Phaser.Scene, width: number, height: numb
     }
 }
 
+export function createBackground(scene: Phaser.Scene, gameWidth: number, gameHeight: number) {
+    scene.add.tileSprite(0, 0, gameWidth, gameHeight, 'bg-piece')
+        .setOrigin(0, 0);
+}
+
 export function openScene(sceneName: string, scene: Phaser.Scene) {
     fadeOutScene(sceneName, scene);
 }

@@ -4,20 +4,20 @@ export default class ColorScheme {
 
     constructor() {
         this.colors = {
-            themeLight: '#ffffff',
-            themeDark: '#222222',
+            themeLight: '#f3f3f3',
+            themeDark: '#080715',
 
-            themePrimary: '#6e5252',
-            themePrimaryLight: '#ac8484',
-            themePrimaryDark: '#493636',
+            themePrimary: '#0c74e0',
+            themePrimaryLight: '#499cff',
+            themePrimaryDark: '#0761c0',
 
-            themeSecondary: '#383c2c',
-            themeSecondaryLight: '#555c44',
-            themeSecondaryDark: '#25291e',
+            themeSecondary: '#e5971a',
+            themeSecondaryLight: '#fdb13f',
+            themeSecondaryDark: '#ae7217',
 
-            themeTertiary: '#49657d',
-            themeTertiaryLight: '#5d7fa3',
-            themeTertiaryDark: '#385060',
+            themeTertiary: '#686a7d',
+            themeTertiaryLight: '#9c9db1',
+            themeTertiaryDark: '#494a54',
 
             themeError: '#910000',
             themeErrorDark: '#7e0000',

@@ -1,8 +1,6 @@
 import {Scene} from "phaser";
 import {fadeOutScene} from "../utils/scene-switcher";
 import SaveSystem from "../systems/SaveSystem";
-import {getScale} from "../utils/scale";
-
 
 export class BootScene extends Scene {
 
@@ -62,7 +60,9 @@ export class BootScene extends Scene {
         this.load.image('station-3', 'assets/ship/spaceStation_3.png');
 
         // preload other imagery
-        this.load.image('preload-bg', 'assets/game-harvester-logo.jpg');
+        this.load.image('logo-styled', 'assets/game-harvester-logo.jpg');
+        this.load.image('logo-plain', 'assets/game-harvester-logo-plain.png');
+        this.load.image('bg-piece', 'assets/black.png');
     }
 
     create(): void {
@@ -71,11 +71,9 @@ export class BootScene extends Scene {
         if (!saveSystem.isLocalStorageAvailable()) return;
         this.registry.set('gameState', gameState);
 
-        const gameWidth = this.scale.width;
-        const gameHeight = this.scale.height;
-
-
-        this.add.image(gameWidth/2, gameHeight/2, 'preload-bg').setOrigin(0.5).setScale(getScale(this)).setDepth(1);
+        // const gameWidth = this.scale.width;
+        // const gameHeight = this.scale.height;
+        //
 
         this.time.delayedCall(1000, this.loadMainMenuScene, [], this);
     }
