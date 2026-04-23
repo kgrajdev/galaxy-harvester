@@ -10,6 +10,9 @@ export type Ship = {
     speed: number;
     capacity: number;
     harvestRate: number;
+    speedLevel: number,
+    storageLevel: number,
+    harvestLevel: number,
 
     progress: number;
     cargo: number;

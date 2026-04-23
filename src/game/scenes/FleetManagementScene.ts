@@ -1,17 +1,20 @@
 import Phaser from 'phaser';
 import GameState from "../models/GameState";
-import {AUTOPILOT_COST, MAIN_MENU_ITEM_STYLES, SCENE_HEADING_STYLES, SHIP_TYPES} from "../utils/constants";
-import {Ship} from "../models/Ship";
-import {fadeInScene} from "../utils/scene-switcher";
+import {
+    AUTOPILOT_COST,
+    MAIN_MENU_ITEM_STYLES, MAX_SHIPS,
+    SCENE_HEADING_STYLES,
+    SHIP_TYPES, UPGRADE_COSTS, UPGRADE_TIERS
+} from "../utils/constants";
+import { Ship } from "../models/Ship";
+import { fadeInScene } from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
 import SaveSystem from "../systems/SaveSystem";
-import {openScene} from "../utils/helpers";
+import { openScene } from "../utils/helpers";
 
 export default class FleetManagementScene extends Phaser.Scene {
     state!: GameState;
     backButton!: Phaser.GameObjects.Text;
-    moneyText!: Phaser.GameObjects.Text;
-    shipLabel!: Phaser.GameObjects.Text;
     soundManager!: SoundManager;
     saveSystem = new SaveSystem();
 
@@ -20,143 +23,234 @@ export default class FleetManagementScene extends Phaser.Scene {
     }
 
     create() {
-        const {gameWidth, gameHeight} = fadeInScene(this);
+        const { gameWidth, gameHeight } = fadeInScene(this);
         this.state = this.registry.get('gameState');
         this.soundManager = SoundManager.getInstance(this, this.state);
         this.soundManager.playBackgroundMusic();
 
+        // ===== BACK BUTTON
 
         // ===== MENU BUTTON
         this.backButton = this.add.text(gameWidth-gameWidth+100, gameHeight-gameHeight+25, 'Back', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
-            .setInteractive({useHandCursor: true})
-            .setDepth(1000)
+            .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
                 openScene('GameScene', this);
-                // this.scene.start('GameScene', { state: this.state });
             });
 
-        this.moneyText = this.add.text(this.backButton.x+this.backButton.width+50, 25, `$${Math.floor(this.state.money)}`, MAIN_MENU_ITEM_STYLES)
-            .setOrigin(0.5)
-            .setDepth(1000);
+        // ===== MONEY
+        this.add.text(250, 25, `$${Math.floor(this.state.money)}`, MAIN_MENU_ITEM_STYLES)
+            .setOrigin(0.5);
 
-        this.add.text(gameWidth/2, gameHeight-gameHeight+25, 'Fleet Management', SCENE_HEADING_STYLES).setOrigin(0.5).setDepth(1000);
+        // ===== TITLE
+        this.add.text(gameWidth / 2, 25, 'Fleet Management', SCENE_HEADING_STYLES)
+            .setOrigin(0.5);
 
         this.renderShipShop();
         this.renderOwnedShips();
     }
 
+    // =============================
     // 🛒 BUY SHIPS
+    // =============================
     renderShipShop() {
         let y = 120;
 
         this.add.text(20, y - 30, 'Buy Ships', { color: '#ffff00' });
 
         SHIP_TYPES.forEach(type => {
+            const isMax = this.state.ships.length >= MAX_SHIPS;
+
             const btn = this.add.text(20, y,
-                `${type.name} - ${type.cost}`,
-                { color: '#ffffff' }
-            ).setInteractive({useHandCursor: true});
+                `${type.name} - $${type.cost}`,
+                { color: isMax ? '#666666' : '#ffffff' }
+            );
 
-            btn.on('pointerdown', () => {
-                if (this.state.money < type.cost) return;
+            if (!isMax) {
+                btn.setInteractive({ useHandCursor: true });
 
-                this.state.money -= type.cost;
+                btn.on('pointerdown', () => {
+                    if (this.state.money < type.cost) return;
 
-                const newShip: Ship = {
-                    id: Phaser.Utils.String.UUID(),
-                    typeId: type.id,
-                    state: 'idle',
-                    targetPlanetId: null,
-                    speed: type.speed,
-                    capacity: type.storage,
-                    harvestRate: type.harvestRate,
-                    progress: 0,
-                    cargo: 0,
-                    actionStart: 0,
-                    actionDuration: 0,
-                    autoPilot: type.autoPilot,
-                    rechargeTime: type.rechargeTime
-                };
+                    this.state.money -= type.cost;
 
-                this.state.ships.push(newShip);
+                    const newShip: Ship = {
+                        id: Phaser.Utils.String.UUID(),
+                        typeId: type.id,
+                        state: 'idle',
+                        targetPlanetId: null,
 
-                this.saveSystem.save(this.state);
-                this.registry.set('gameState', this.state);
+                        // BASE VALUES
+                        speed: type.speed,
+                        capacity: type.storage,
+                        harvestRate: type.harvestRate,
 
-                this.scene.restart();
+                        // UPGRADE LEVELS
+                        speedLevel: 0,
+                        storageLevel: 0,
+                        harvestLevel: 0,
 
-                // this.scene.restart({ state: this.state }); // refresh UI
-            });
+                        progress: 0,
+                        cargo: 0,
+                        actionStart: 0,
+                        actionDuration: 0,
+
+                        autoPilot: false,
+                        rechargeTime: type.rechargeTime
+                    };
+
+                    this.applyUpgrades(newShip);
+
+                    this.state.ships.push(newShip);
+
+                    this.persist();
+                });
+            }
 
             y += 40;
+        });
+
+        if (this.state.ships.length >= MAX_SHIPS) {
+            this.add.text(20, y, `Max ships reached (${MAX_SHIPS})`, { color: '#ff4444' });
+        }
+    }
+
+    // =============================
+    // 🚀 OWNED SHIPS
+    // =============================
+    renderOwnedShips() {
+        let y = 300;
+
+        this.add.text(20, y - 40, 'Your Fleet', { color: '#00ffcc' });
+
+        this.state.ships.forEach((ship, index) => {
+
+            const baseY = y + index * 140;
+
+            // === SHIP NAME
+            this.add.text(20, baseY, `#${index + 1} | ${ship.typeId}`, {
+                color: '#ffffff',
+                fontSize: '18px'
+            });
+
+            // === STATS
+            this.renderUpgradeRow(ship, 'speed', baseY + 30);
+            this.renderUpgradeRow(ship, 'storage', baseY + 55);
+            this.renderUpgradeRow(ship, 'harvest', baseY + 80);
+
+            // === AUTOPILOT
+            this.renderAutopilot(ship, baseY + 105);
+
+            // === SCRAP
+            this.renderScrap(ship, baseY + 130);
         });
     }
 
-    // 🚀 OWNED SHIPS + UPGRADES + AUTOPILOT
-    renderOwnedShips() {
-        let y = 350;
+    // =============================
+    // 🔧 UPGRADE ROW
+    // =============================
+    renderUpgradeRow(
+        ship: Ship,
+        type: 'speed' | 'storage' | 'harvest',
+        y: number
+    ) {
+        const levelKey = `${type}Level` as keyof Ship;
+        const level = ship[levelKey] as number;
+        const nextLevel = level + 1;
 
-        this.add.text(20, y - 30, 'Your Fleet', { color: '#00ffcc' });
+        const labels = {
+            speed: 'Travel Speed',
+            storage: 'Storage Capacity',
+            harvest: 'Harvest Rate'
+        };
 
-        this.state.ships.forEach((ship: Ship, index) => {
+        this.add.text(20, y, `${labels[type]}: ${level}`, {
+            color: '#ffffff'
+        });
 
-            // Ship label
-            this.shipLabel = this.add.text(20, y,
-                `#${index} | Type: ${ship.typeId} | Travel Speed: ${ship.speed} | Harvest Rate: ${ship.harvestRate} | Storage Capacity: ${ship.capacity}`,
-                { color: '#ffffff' }
-            );
+        if (nextLevel <= 3) {
+            const cost = UPGRADE_COSTS[type][nextLevel];
 
-            // 🔧 Upgrade Button
-            const upgradeBtn = this.add.text(this.shipLabel.x+this.shipLabel.width+40, y,
-                '[ Upgrade ]',
-                { color: '#00ff00' }
-            ).setInteractive({useHandCursor: true});
+            const btn = this.add.text(250, y, `[Upgrade - $${cost}]`, {
+                color: '#00ff00'
+            }).setInteractive({ useHandCursor: true });
 
-            upgradeBtn.on('pointerdown', () => {
-                //todo upgrades to be done individually
-                const cost = 25;
-
+            btn.on('pointerdown', () => {
                 if (this.state.money < cost) return;
 
                 this.state.money -= cost;
+                (ship[levelKey] as number) = nextLevel;
 
-                ship.speed += 20;
-                ship.capacity += 25;
-                ship.harvestRate += 5;
-
-                this.saveSystem.save(this.state);
-
-                this.scene.restart();
+                this.applyUpgrades(ship);
+                this.persist();
             });
 
-            // 🤖 AutoPilot Button
-            const autoText = ship.autoPilot
-                ? '[ Auto: ON ]'
-                : '[ Enable ]';
+        } else {
+            this.add.text(250, y, `[MAX]`, { color: '#999999' });
+        }
+    }
 
-            const autoBtn = this.add.text(upgradeBtn.x+upgradeBtn.width+45, y, autoText, {
-                color: ship.autoPilot ? '#00ffcc' : '#ffaa00'
-            }).setInteractive({useHandCursor: true});
+    // =============================
+    // 🤖 AUTOPILOT
+    // =============================
+    renderAutopilot(ship: Ship, y: number) {
+        const label = ship.autoPilot
+            ? '[ Autopilot: ON ]'
+            : `[ Enable - $${AUTOPILOT_COST} ]`;
 
-            autoBtn.on('pointerdown', () => {
-                if (ship.autoPilot) return;
+        const color = ship.autoPilot ? '#00ffcc' : '#ffaa00';
 
-                const cost = AUTOPILOT_COST;
+        const btn = this.add.text(20, y, label, { color });
 
-                if (this.state.money < cost) return;
+        if (!ship.autoPilot) {
+            btn.setInteractive({ useHandCursor: true });
 
-                this.state.money -= cost;
+            btn.on('pointerdown', () => {
+                if (this.state.money < AUTOPILOT_COST) return;
+
+                this.state.money -= AUTOPILOT_COST;
 
                 ship.autoPilot = true;
 
-                this.saveSystem.save(this.state);
-
-                this.scene.restart({ state: this.state });
+                this.persist();
             });
+        }
+    }
 
-            y += 40;
+    // =============================
+    // 🧹 SCRAP
+    // =============================
+    renderScrap(ship: Ship, y: number) {
+        const btn = this.add.text(200, y, '[ Scrap Ship ]', {
+            color: '#ff4444'
+        }).setInteractive({ useHandCursor: true });
+
+        btn.on('pointerdown', () => {
+            this.state.ships = this.state.ships.filter(s => s.id !== ship.id);
+            this.persist();
         });
+    }
+
+    // =============================
+    // ⚙️ APPLY UPGRADES
+    // =============================
+    applyUpgrades(ship: Ship) {
+        const base = SHIP_TYPES.find(t => t.id === ship.typeId);
+
+        if (!base) return;
+
+        ship.speed = base.speed * UPGRADE_TIERS.speed[ship.speedLevel];
+        ship.capacity = base.storage * UPGRADE_TIERS.storage[ship.storageLevel];
+        ship.harvestRate = base.harvestRate * UPGRADE_TIERS.harvest[ship.harvestLevel];
+    }
+
+    // =============================
+    // 💾 SAVE + RELOAD
+    // =============================
+    persist() {
+        this.saveSystem.save(this.state);
+        this.registry.set('gameState', this.state);
+        this.scene.restart();
     }
 }
