@@ -25,7 +25,7 @@ export default class ShipRenderer {
         v.barBgOutline = null;
     }
 
-    createDocked(ship: Ship, x: number, y: number, onClick?: (ship: Ship) => void) {
+    createDocked(ship: Ship, x: number, y: number, cursorManager: any, onClick?: (ship: Ship) => void) {
         this.removeDocked(ship);
 
         const texture = `ship-${ship.typeId}`;
@@ -33,8 +33,8 @@ export default class ShipRenderer {
         const sprite = this.scene.add.image(x, y, texture)
             .setScale(getShipScale(this.scene, 'docked'))
             .setDepth(6)
-            .setInteractive({ useHandCursor: true });
-
+            .setInteractive({ useHandCursor: false });
+        cursorManager.bindInteractive(sprite);
         if (onClick) {
             sprite.on('pointerdown', () => onClick(ship));
         }

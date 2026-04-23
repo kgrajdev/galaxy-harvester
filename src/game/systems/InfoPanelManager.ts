@@ -27,7 +27,7 @@ export default class InfoPanelManager {
             .setDepth(1001)
             .setInteractive();
         const infoPanelCloseBtn = this.scene.add.text(infoPanelBg.width-100, 50, `Close`, {
-            fontFamily: 'KenneySpace',
+            fontFamily: 'KenneyFutureNarrow',
             fontSize: '25px',
             color: this.colors.get('themeLight'),
             fontStyle: 'bold',
@@ -38,7 +38,7 @@ export default class InfoPanelManager {
             .setInteractive({useHandCursor: true})
             .setDepth(1002);
         const infoPanelPlanetName = this.scene.add.text(infoPanelBg.width/2, 50, `${planet.name}`, {
-            fontFamily: 'KenneySpace',
+            fontFamily: 'KenneyFutureNarrow',
             fontSize: '35px',
             color: '#ffffff',
             fontStyle: 'bold',

@@ -5,6 +5,7 @@ import ColorScheme from "../utils/color-theme";
 import SaveSystem from "../systems/SaveSystem";
 import {getScale} from "../utils/scale";
 import {createBackground, openScene} from "../utils/helpers";
+import CursorManager from "../systems/CursorManager";
 
 export class MainMenuScene extends Scene {
     soundManager: SoundManager;
@@ -13,6 +14,7 @@ export class MainMenuScene extends Scene {
     startButton: Phaser.GameObjects.Text;
     resumeButton: Phaser.GameObjects.Text;
     settingsButton: Phaser.GameObjects.Text;
+    cursorManager!: CursorManager;
 
     constructor() {
         super('MainMenuScene');
@@ -20,7 +22,8 @@ export class MainMenuScene extends Scene {
 
     create(): void {
         const {gameWidth, gameHeight} = fadeInScene(this);
-
+        this.cursorManager = new CursorManager(this);
+        this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
         const saveSystem = new SaveSystem();
         const hasSave = saveSystem.doesGameSaveExist();
 
@@ -36,13 +39,15 @@ export class MainMenuScene extends Scene {
         createBackground(this, gameWidth, gameHeight);
 
         // ==== START
-        this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', {fontFamily: 'KenneySpace', align: 'center', fontSize: `${Math.round(30 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
             .setOrigin(0.5)
-            .setInteractive({useHandCursor: true})
-            .setDepth(1000)
+            .setInteractive({useHandCursor: false})
+            .setDepth(1000);
+        this.cursorManager.bindInteractive(this.startButton);
+
+        this.startButton
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
-
                 saveSystem.hardReset();
 
                 const newState = saveSystem.createNew();
@@ -51,6 +56,7 @@ export class MainMenuScene extends Scene {
                 openScene('GameScene', this);
             })
             .on('pointerover', () => {
+
                 this.startButton.setStyle({
                     color: this.colors.get('themePrimaryLight')
                 })
@@ -60,14 +66,15 @@ export class MainMenuScene extends Scene {
                 })
             });
 
-        this.resumeButton = this.add.text(gameWidth/2, this.startButton.y+66*getScale(this), 'Resume Game', {fontFamily: 'KenneySpace', align: 'center', fontSize: `${Math.round(30 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.resumeButton = this.add.text(gameWidth/2, this.startButton.y+66*getScale(this), 'Resume Game', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setDepth(1000)
+            .setInteractive({useHandCursor: false})
             .setAlpha(hasSave ? 1 : 0.25);
+        this.cursorManager.bindInteractive(this.resumeButton, {disabled: () => !hasSave});
 
         if (hasSave) {
             this.resumeButton
-                .setInteractive({ useHandCursor: true })
                 .on('pointerdown', () => {
                     this.soundManager.playClickSound();
 
@@ -89,10 +96,13 @@ export class MainMenuScene extends Scene {
         }
 
         // ==== SETTINGS
-        this.settingsButton = this.add.text(gameWidth/2, this.resumeButton.y+66*getScale(this), 'Settings', {fontFamily: 'KenneySpace', align: 'center', fontSize: `${Math.round(30 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.settingsButton = this.add.text(gameWidth/2, this.resumeButton.y+66*getScale(this), 'Settings', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
             .setOrigin(0.5)
-            .setInteractive({useHandCursor: true})
-            .setDepth(1000)
+            .setInteractive({useHandCursor: false})
+            .setDepth(1000);
+        this.cursorManager.bindInteractive(this.settingsButton);
+
+        this.settingsButton
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
                 openScene('SettingsScene', this);

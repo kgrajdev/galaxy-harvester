@@ -17,18 +17,22 @@ import {Ship} from "../models/Ship";
 import Planet from "../models/Planet";
 import {showDebugSafeZone} from "../utils/debug";
 import InfoPanelManager from "../systems/InfoPanelManager";
+import formatMoneyNumber from "../utils/format-money-number";
+import CursorManager from "../systems/CursorManager";
+import {getScale} from "../utils/scale";
+// import NotificationManager from "../systems/NotificationManager";
 
 export class GameScene extends Scene {
     soundManager!: SoundManager;
     state!: GameState;
     saveSystem = new SaveSystem();
-
+    cursorManager: CursorManager;
     colors = new ColorScheme();
     menuButton!: Phaser.GameObjects.Text;
     moneyText!: Phaser.GameObjects.Text;
     shipDetailText!: Phaser.GameObjects.Text;
     fleetButton: Phaser.GameObjects.Text;
-
+    // notificationManager: NotificationManager;
     stationPlacement!: StationPlacementSystem;
     infoPanelManager!: InfoPanelManager;
     shipManager!: ShipManager;
@@ -41,8 +45,10 @@ export class GameScene extends Scene {
     create(): void {
         const { gameWidth, gameHeight } = fadeInScene(this);
         this.input.setTopOnly(true);
-
         this.state = this.registry.get('gameState');
+        this.cursorManager = new CursorManager(this);
+        this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
+        // this.notificationManager = new NotificationManager(this);
 
         // ===== SETUP SOUND =====
         this.soundManager = SoundManager.getInstance(this, this.state);
@@ -97,7 +103,11 @@ export class GameScene extends Scene {
             this.state,
             () => this.saveSystem.save(this.state),
         );
-        this.stationPlacement.enableStationPlacement();
+        // todo - add welcome thing before allowing the user to place station
+        if (!this.state.station) {
+            this.showIntroOverlay();
+            // this.stationPlacement.enableStationPlacement();
+        }
         this.stationPlacement.renderStation(this);
 
         // ==== initialise info panel
@@ -139,11 +149,11 @@ export class GameScene extends Scene {
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
 
         this.shipDetailText = this.add.text(0, 0, '', {
-            fontFamily: 'KenneySpace',
+            fontFamily: 'KenneyFutureNarrow',
             color: '#ffffff',
             backgroundColor: '#000000',
             padding: { left: 10, right: 10, top: 15, bottom: 15 },
-            fontSize: '20px'
+            fontSize: `${Math.round(15 * getScale(this))}px`
         })
             .setOrigin(0, 0.5)
             .setDepth(1000);
@@ -158,7 +168,7 @@ export class GameScene extends Scene {
             this.spawnMoneyText(data.earned);
         }
 
-        this.moneyText.setText(`$${Math.floor(data.balance)}`);
+        this.moneyText.setText(`$${formatMoneyNumber.format(data.balance)}`);
     }
 
     renderPlanets() {
@@ -188,9 +198,9 @@ export class GameScene extends Scene {
                 planet.y,
                 planet.name,
                 {
-                    fontFamily: 'KenneySpace',
-                    fontSize: '10px',
-                    color: '#ffffff',
+                    fontFamily: 'KenneyFutureNarrow',
+                    fontSize: `${Math.round(15 * getScale(this))}px`,
+                    color: this.colors.get('themeLight'),
                     fontStyle: 'bold',
                     padding: { x: 18, y: 12 },
                     backgroundColor: 'rgba(0,0,0,0.1)'
@@ -219,17 +229,32 @@ export class GameScene extends Scene {
         const station = this.state.station;
         if (!station) return;
 
-        this.state.ships.forEach((ship, i) => {
+        const MAX_PER_ROW = 4;
+        const spacingX = 50;
+        const spacingY = 50;
 
-            if (ship.state !== 'idle' && ship.state !== 'charging') return;
+        const dockedShips = this.state.ships.filter(
+            ship => ship.state === 'idle' || ship.state === 'charging'
+        );
+
+        dockedShips.forEach((ship, index) => {
+
+            const row = Math.floor(index / MAX_PER_ROW);
+            const col = index % MAX_PER_ROW;
+
+            const baseX = station.x;
+            const baseY = station.y;
+
+            const xOffset = col * spacingX;
+            const yOffset = row * spacingY;
 
             this.shipRenderer.createDocked(
                 ship,
-                station.x + 69 + (i * 50),
-                station.y,
+                baseX + 33 + xOffset,
+                baseY + yOffset,
+                this.cursorManager,
                 (s) => this.toggleShip(s)
             );
-
         });
     }
 
@@ -316,7 +341,6 @@ export class GameScene extends Scene {
             case 'traveling':
                 this.shipRenderer.removeDocked(ship);
                 this.shipRenderer.createTravelShip(ship, station);
-                this.input.setDefaultCursor('default');
                 break;
 
             case 'harvesting':
@@ -327,6 +351,7 @@ export class GameScene extends Scene {
                     ship,
                     planet.x - planet.radius/2 + (index * 50),
                     planet.y + 32,
+                    this.cursorManager,
                     (s) => this.toggleShip(s)
                 );
                 break;
@@ -342,26 +367,40 @@ export class GameScene extends Scene {
                 this.shipRenderer.destroyTravel(ship);
 
                 if (station) {
-                    const index = this.state.ships.findIndex(s => s.id === ship.id);
+                    // const index = this.state.ships.findIndex(s => s.id === ship.id);
+                    const MAX_PER_ROW = 4;
+                    const spacingX = 50;
+                    const spacingY = 50;
 
-                    this.shipRenderer.createDocked(
-                        ship,
-                        station.x + 33 + (index * 50),
-                        station.y,
-                        (s) => this.toggleShip(s)
+                    const dockedShips = this.state.ships.filter(
+                        ship => ship.state === 'idle' || ship.state === 'charging'
                     );
+
+
+
+                    dockedShips.forEach((ship, index) => {
+
+                        const row = Math.floor(index / MAX_PER_ROW);
+                        const col = index % MAX_PER_ROW;
+
+                        const baseX = station.x;
+                        const baseY = station.y;
+
+                        const xOffset = col * spacingX;
+                        const yOffset = row * spacingY;
+
+                        this.shipRenderer.createDocked(
+                            ship,
+                            baseX + 33 + xOffset,
+                            baseY + yOffset,
+                            this.cursorManager,
+                            (s) => this.toggleShip(s)
+                        );
+                    });
                 }
                 break;
         }
     }
-
-    // shutdown() {
-    //     this.game.events.off('moneyChanged', this.updateMoneyUI, this);
-    // }
-    //
-    // destroy() {
-    //     this.game.events.off('moneyChanged', this.updateMoneyUI, this);
-    // }
 
     update(time: number) {
         this.shipManager.update(time);
@@ -394,10 +433,10 @@ export class GameScene extends Scene {
         const x = this.moneyText.x;
         const y = this.moneyText.y + 100;
 
-        const text = this.add.text(x, y, `+${Math.floor(amount)}`, {
-            fontFamily: 'KenneySpace',
-            fontSize: '20px',
-            color: '#00ff88'
+        const text = this.add.text(x, y, `+${formatMoneyNumber.format(amount)}`, {
+            fontFamily: 'KenneyFutureNarrow',
+            fontSize: `${Math.round(20 * getScale(this))}px`,
+            color: this.colors.get('themeLight')
         })
             .setOrigin(0.5)
             .setDepth(1000);
@@ -410,5 +449,67 @@ export class GameScene extends Scene {
             ease: 'Cubic.easeOut',
             onComplete: () => text.destroy()
         });
+    }
+    showIntroOverlay() {
+        const { width, height } = this.scale;
+
+        const bg = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6)
+            .setInteractive()
+            .setDepth(10000);
+
+        const panel = this.add.rectangle(width / 2, height / 2, 600, 420, 0x111111, 0.99)
+            .setStrokeStyle(2, 0xffffff)
+            .setDepth(10001);
+
+        const text = this.add.text(width / 2, height / 2 - 40,
+            `Welcome Commander\n\n` +
+            ` ` +
+            `• Place your station\n` +
+            `• Send ships to planets\n` +
+            `• Harvest resources\n` +
+            `• Earn money & expand your fleet`,
+            {
+                fontFamily: 'KenneyFutureNarrow',
+                fontSize: `${Math.round(25 * getScale(this))}px`,
+                align: 'center',
+                color: this.colors.get('themeLight'),
+                wordWrap: { width: panel.width-30 }
+            }
+        ).setOrigin(0.5).setDepth(10002);
+
+        const button = this.add.text(width / 2, height / 2 + 110,
+            '[ Begin ]',
+            {
+                fontFamily: 'KenneyFutureNarrow',
+                fontSize: `${Math.round(30 * getScale(this))}px`,
+                color: this.colors.get('themeLight')
+            }
+        )
+            .setOrigin(0.5)
+            .setDepth(10002)
+            .setInteractive({ useHandCursor: false });
+        this.cursorManager.bindInteractive(button);
+
+        button.on('pointerdown', () => {
+            bg.destroy();
+            panel.destroy();
+            text.destroy();
+            button.destroy();
+
+            // 👉 NOW enable placement
+            this.time.delayedCall(100, () => {
+                this.stationPlacement.enableStationPlacement();
+            });
+        })
+            .on('pointerover', () => {
+                button.setStyle({
+                color: this.colors.get('themePrimaryLight')
+            });
+        })
+            .on('pointerout', () => {
+                button.setStyle({
+                    color: this.colors.get('themeLight')
+                });
+            });
     }
 }

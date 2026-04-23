@@ -1,6 +1,6 @@
 
 export default class ColorScheme {
-    colors: any; //todo this needs to be defined better
+    colors: any;
 
     constructor() {
         this.colors = {
@@ -36,9 +36,6 @@ export default class ColorScheme {
 
     /**
      * Get the color value with optional opacity
-     * @param {string} key - The color key
-     * @param {number} [opacity=1] - Optional opacity (0 to 1)
-     * @returns {string} - Color in hex or rgba format
      */
     get(key: string | number, opacity = 1) {
         if (!this.colors.hasOwnProperty(key)) {
@@ -57,9 +54,6 @@ export default class ColorScheme {
 
     /**
      * Get the hex value as a number with optional opacity
-     * @param {string} key - The color key
-     * @param {number} [opacity=1] - Optional opacity (0 to 1, affects alpha channel)
-     * @returns {number} - Hex color as a number
      */
     getHex(key: string | number, opacity = 1) {
         if (!this.colors.hasOwnProperty(key)) {
@@ -74,8 +68,6 @@ export default class ColorScheme {
 
     /**
      * Convert hex color to RGB object
-     * @param {string} hex - The hex color value
-     * @returns {{r: number, g: number, b: number}}
      */
     hexToRgb(hex: string) {
         let hexValue = hex.replace('#', '');

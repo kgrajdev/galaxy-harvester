@@ -4,8 +4,9 @@ import {PLANET_SPACING_EDGE_PADDING, PLANET_SPACING_MIN_GAP} from "../utils/cons
 
 export default class StationPlacementSystem {
     private textures = ['station-1', 'station-2', 'station-3'];
-    private ghostStation!: Phaser.GameObjects.Image;
+    // private ghostStation!: Phaser.GameObjects.Image;
     private selectedTexture: string;
+    private placementArea!: Phaser.GameObjects.Rectangle;
 
     constructor(
         private scene: Phaser.Scene,
@@ -19,11 +20,10 @@ export default class StationPlacementSystem {
         this.scene.input.on('pointerdown', this.handleClick, this);
         this.scene.input.on('pointermove', this.handleMove, this);
 
-        this.ghostStation = this.scene.add.image(0, 0, this.selectedTexture)
-            .setAlpha(0)
-            .setDepth(9999)
+        this.placementArea = this.scene.add.rectangle(0, 0, 220, 100, 0x00ff00, 0.15)
+            .setDepth(9998)
             .setScale(getStationScale(this.scene))
-            .setTint(0xffffff);
+            .setOrigin(0.5);
     }
 
     disable() {
@@ -53,8 +53,7 @@ export default class StationPlacementSystem {
 
         this.disable(); // lock placement after first station
 
-        this.ghostStation.setAlpha(0);
-        this.ghostStation.destroy();
+        this.placementArea.destroy();
         this.scene.input.off('pointermove', this.handleMove, this);
 
         this.scene.events.emit('stationPlaced');
@@ -85,20 +84,21 @@ export default class StationPlacementSystem {
 
     private handleMove(pointer: Phaser.Input.Pointer) {
         if (this.state.station) {
-            this.ghostStation.setAlpha(0);
+            // this.ghostStation.setAlpha(0);
             return;
         }
 
         const x = pointer.worldX;
         const y = pointer.worldY;
 
-        this.ghostStation.setPosition(x, y);
-        this.ghostStation.setAlpha(0.6);
+        this.placementArea.setPosition(x, y); // slight offset below station
+        this.placementArea.setAlpha(0.6);
 
         const valid = this.isValidStationPosition(x, y);
 
-        this.ghostStation.setTint(
-            valid ? 0x00ff00 : 0xff0000
+        this.placementArea.setFillStyle(
+            valid ? 0x00ff00 : 0xff0000,
+            0.6
         );
     }
 
@@ -112,10 +112,17 @@ export default class StationPlacementSystem {
             y > height - PLANET_SPACING_EDGE_PADDING
         ) return false;
 
-        for (const planet of this.state.planets) {
-            const dist = Phaser.Math.Distance.Between(x, y, planet.x, planet.y);
+        const footprintWidth = 220;
+        const footprintHeight = 100;
 
-            if (dist < planet.radius + PLANET_SPACING_MIN_GAP + 40) {
+        for (const planet of this.state.planets) {
+            const dx = Math.abs(x - planet.x);
+            const dy = Math.abs(y - planet.y);
+
+            const minDistX = footprintWidth / 2 + planet.radius + PLANET_SPACING_MIN_GAP;
+            const minDistY = footprintHeight / 2 + planet.radius + PLANET_SPACING_MIN_GAP;
+
+            if (dx < minDistX && dy < minDistY) {
                 return false;
             }
         }

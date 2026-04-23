@@ -34,6 +34,7 @@ export class BootScene extends Scene {
 
         // preload font
         this.load.font('KenneySpace', 'assets/font/Kenney_Space.ttf');
+        this.load.font('KenneyFutureNarrow', 'assets/font/Kenney_Future_Narrow.ttf');
 
         // preload audio
         this.load.audio('selectSound', 'assets/audio/toggle_001.ogg');
@@ -71,10 +72,7 @@ export class BootScene extends Scene {
         if (!saveSystem.isLocalStorageAvailable()) return;
         this.registry.set('gameState', gameState);
 
-        // const gameWidth = this.scale.width;
-        // const gameHeight = this.scale.height;
-        //
-
+        this.scene.launch('UIScene');
         this.time.delayedCall(1000, this.loadMainMenuScene, [], this);
     }
     loadMainMenuScene(){
