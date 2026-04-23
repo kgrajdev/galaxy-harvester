@@ -11,7 +11,7 @@ export const PLANET_LAYERS = {
 
 export const PLANET_COUNT = 5; // planets per map
 
-export const STARTING_MONEY = 0;
+export const STARTING_MONEY = 100000;
 
 export const RESOURCE_TYPES = [
     { id: 'carbon',    name: 'Carbon',         value: 5 },
@@ -22,7 +22,7 @@ export const RESOURCE_TYPES = [
     { id: 'dark',      name: 'Dark Matter',    value: 30 }
 ];
 
-export const MAX_SHIPS = 4;
+export const MAX_SHIPS = 8;
 export const SHIP_TYPES = [
     {
         id: 'scout',
@@ -102,3 +102,5 @@ export const MAIN_MENU_ITEM_STYLES = {fontFamily: 'KenneySpace', align: 'center'
 export const GAME_DEBUG = false;
 export const PLANET_SPACING_MIN_GAP = 35;
 export const PLANET_SPACING_EDGE_PADDING = 60;
+
+export const INTRO_MESSAGE = '';

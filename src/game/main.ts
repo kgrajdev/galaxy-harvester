@@ -4,6 +4,7 @@ import {MainMenuScene} from "./scenes/MainMenuScene";
 import {GameScene} from "./scenes/GameScene";
 import {SettingsScene} from "./scenes/SettingsScene";
 import FleetManagementScene from "./scenes/FleetManagementScene";
+import UIScene from "./scenes/UIScene";
 // import {AchievementsScene} from "./scenes/AchievementsScene";
 
 // Find out more information about the Game Config at:
@@ -24,6 +25,7 @@ const config: Types.Core.GameConfig = {
         GameScene,
         SettingsScene,
         FleetManagementScene,
+        UIScene
         // AchievementsScene
     ],
     pixelArt: true

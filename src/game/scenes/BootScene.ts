@@ -72,6 +72,7 @@ export class BootScene extends Scene {
         if (!saveSystem.isLocalStorageAvailable()) return;
         this.registry.set('gameState', gameState);
 
+        this.scene.launch('UIScene');
         this.time.delayedCall(1000, this.loadMainMenuScene, [], this);
     }
     loadMainMenuScene(){

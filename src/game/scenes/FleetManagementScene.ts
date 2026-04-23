@@ -20,7 +20,7 @@ export default class FleetManagementScene extends Phaser.Scene {
     soundManager!: SoundManager;
     saveSystem = new SaveSystem();
     cursorManager: CursorManager;
-    
+
     constructor() {
         super('FleetManagementScene');
     }
@@ -111,6 +111,11 @@ export default class FleetManagementScene extends Phaser.Scene {
                     this.state.ships.push(newShip);
 
                     this.persist();
+
+                    this.game.events.emit('notify', {
+                        title: 'Ship Purchased!',
+                        message: `${type.id} added to fleet...`
+                    });
                 });
             }
 
@@ -190,6 +195,11 @@ export default class FleetManagementScene extends Phaser.Scene {
 
                 this.applyUpgrades(ship);
                 this.persist();
+
+                this.game.events.emit('notify', {
+                    title: 'Ship Upgraded!',
+                    message: `${type} upgraded to Level ${nextLevel}`
+                });
             });
 
         } else {
@@ -220,6 +230,10 @@ export default class FleetManagementScene extends Phaser.Scene {
                 ship.autoPilot = true;
 
                 this.persist();
+                this.game.events.emit('notify', {
+                    title: 'Ship Upgraded!',
+                    message: `Autopilot enabled for ${ship.typeId}`
+                });
             });
         }
     }
@@ -236,6 +250,10 @@ export default class FleetManagementScene extends Phaser.Scene {
             if (this.state.ships.length === 1) return;
             this.state.ships = this.state.ships.filter(s => s.id !== ship.id);
             this.persist();
+            this.game.events.emit('notify', {
+                title: 'Ship Scrapped!',
+                message: `${ship.typeId} has been deleted`
+            });
         });
     }
 

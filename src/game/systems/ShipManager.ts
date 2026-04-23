@@ -155,7 +155,7 @@ export default class ShipManager {
 
         const earnings = ship.cargo * valueMultiplier;
 
-        this.state.money += earnings;
+        this.state.money += Number(earnings.toFixed(2));
 
         ship.targetPlanetId = null;
         ship.cargo = 0;
