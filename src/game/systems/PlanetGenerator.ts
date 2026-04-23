@@ -32,6 +32,7 @@ export function generatePlanetData(gameWidth: number, gameHeight: number) {
     const noiseIndex = Phaser.Math.Between(0, PLANET_LAYERS.NOISE_COUNT - 1);
     const lightIndex = Phaser.Math.Between(0, PLANET_LAYERS.LIGHT_COUNT - 1);
 
+    console.log(lightIndex, noiseIndex, baseIndex);
     return {
         id: Phaser.Utils.String.UUID(),
         name: generatePlanetName(),

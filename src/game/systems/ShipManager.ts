@@ -1,6 +1,7 @@
 import { Ship } from "../models/Ship";
 import GameState from "../models/GameState";
 import SaveSystem from "./SaveSystem";
+import {RESOURCE_TYPES} from "../utils/constants";
 
 export default class ShipManager {
     constructor(
@@ -101,7 +102,13 @@ export default class ShipManager {
     }
 
     private startHarvest(ship: Ship, time: number) {
+        const planet = this.getPlanetById(ship.targetPlanetId!);
+        if (!planet) return;
+
         ship.state = 'harvesting';
+
+        const resource: any = Phaser.Utils.Array.GetRandom(planet.resources);
+        ship.resourceId = resource.id;
 
         ship.actionStart = time;
         ship.actionDuration = ship.capacity / ship.harvestRate;
@@ -139,10 +146,16 @@ export default class ShipManager {
     }
 
     private completeRun(ship: Ship) {
-        this.state.money += ship.cargo;
+        const resource = RESOURCE_TYPES.find(r => r.id === ship.resourceId);
+        const valueMultiplier = resource?.value ?? 1;
+
+        const earnings = ship.cargo * valueMultiplier;
+
+        this.state.money += earnings;
 
         ship.targetPlanetId = null;
         ship.cargo = 0;
+        ship.resourceId = '';
 
         if (ship.autoPilot) {
             ship.state = 'charging';
@@ -154,7 +167,7 @@ export default class ShipManager {
         }
 
         this.saveSystem.save(this.state);
-        this.game.events.emit('moneyChanged', this.state.money);
+        this.game.events.emit('moneyChanged', {earned: earnings, balance: this.state.money});
     }
 
     spawnStarterShip() {

@@ -13,6 +13,7 @@ export type Ship = {
 
     progress: number;
     cargo: number;
+    resourceId?: string;
 
     actionStart: number;
     actionDuration: number;

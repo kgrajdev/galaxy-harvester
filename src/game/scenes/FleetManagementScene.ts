@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import GameState from "../models/GameState";
-import {MAIN_MENU_ITEM_STYLES, SCENE_HEADING_STYLES, SHIP_TYPES} from "../utils/constants";
+import {AUTOPILOT_COST, MAIN_MENU_ITEM_STYLES, SCENE_HEADING_STYLES, SHIP_TYPES} from "../utils/constants";
 import {Ship} from "../models/Ship";
 import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
@@ -115,6 +115,7 @@ export default class FleetManagementScene extends Phaser.Scene {
             ).setInteractive({useHandCursor: true});
 
             upgradeBtn.on('pointerdown', () => {
+                //todo upgrades to be done individually
                 const cost = 25;
 
                 if (this.state.money < cost) return;
@@ -142,7 +143,7 @@ export default class FleetManagementScene extends Phaser.Scene {
             autoBtn.on('pointerdown', () => {
                 if (ship.autoPilot) return;
 
-                const cost = 50;
+                const cost = AUTOPILOT_COST;
 
                 if (this.state.money < cost) return;
 

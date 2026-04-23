@@ -121,7 +121,10 @@ export class GameScene extends Scene {
         this.moneyText = this.add.text(this.menuButton.x+this.menuButton.width+50, 25, '', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
             .setDepth(1000);
-        this.updateMoneyUI(this.state.money);
+        this.updateMoneyUI({
+            earned: 0,
+            balance: this.state.money
+        });
 
         this.fleetButton = this.add.text(this.moneyText.x+this.moneyText.width+50, 25, 'Fleet', MAIN_MENU_ITEM_STYLES)
             .setOrigin(0.5)
@@ -148,9 +151,14 @@ export class GameScene extends Scene {
     }
 
 
-    updateMoneyUI(money: number) {
+    updateMoneyUI(data: { earned: number; balance: number }) {
         if (!this.moneyText || !this.moneyText.scene) return;
-        this.moneyText.setText(`$${Math.floor(money)}`);
+
+        if (data.earned > 0) {
+            this.spawnMoneyText(data.earned);
+        }
+
+        this.moneyText.setText(`$${Math.floor(data.balance)}`);
     }
 
     renderPlanets() {
@@ -347,13 +355,13 @@ export class GameScene extends Scene {
         }
     }
 
-    shutdown() {
-        this.game.events.off('moneyChanged', this.updateMoneyUI, this);
-    }
-
-    destroy() {
-        this.game.events.off('moneyChanged', this.updateMoneyUI, this);
-    }
+    // shutdown() {
+    //     this.game.events.off('moneyChanged', this.updateMoneyUI, this);
+    // }
+    //
+    // destroy() {
+    //     this.game.events.off('moneyChanged', this.updateMoneyUI, this);
+    // }
 
     update(time: number) {
         this.shipManager.update(time);
@@ -382,5 +390,25 @@ export class GameScene extends Scene {
         });
     }
 
+    spawnMoneyText(amount: number) {
+        const x = this.moneyText.x;
+        const y = this.moneyText.y + 100;
 
+        const text = this.add.text(x, y, `+${Math.floor(amount)}`, {
+            fontFamily: 'KenneySpace',
+            fontSize: '20px',
+            color: '#00ff88'
+        })
+            .setOrigin(0.5)
+            .setDepth(1000);
+
+        this.tweens.add({
+            targets: text,
+            y: y - 100,
+            alpha: 0,
+            duration: 800,
+            ease: 'Cubic.easeOut',
+            onComplete: () => text.destroy()
+        });
+    }
 }

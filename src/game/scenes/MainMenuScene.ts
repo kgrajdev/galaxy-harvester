@@ -4,7 +4,7 @@ import SoundManager from "../utils/sound-manager";
 import ColorScheme from "../utils/color-theme";
 import SaveSystem from "../systems/SaveSystem";
 import {getScale} from "../utils/scale";
-import {openScene} from "../utils/helpers";
+import {createBackground, openScene} from "../utils/helpers";
 
 export class MainMenuScene extends Scene {
     soundManager: SoundManager;
@@ -29,6 +29,11 @@ export class MainMenuScene extends Scene {
 
         this.soundManager = SoundManager.getInstance(this, state!);
         this.soundManager.playBackgroundMusic();
+
+
+        this.add.image(gameWidth/2, gameHeight/3.8, 'logo-plain').setOrigin(0.5).setScale(getScale(this)/2).setDepth(1);
+
+        createBackground(this, gameWidth, gameHeight);
 
         // ==== START
         this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', {fontFamily: 'KenneySpace', align: 'center', fontSize: `${Math.round(30 * getScale(this))}px`, color: this.colors.get('themeLight')})
