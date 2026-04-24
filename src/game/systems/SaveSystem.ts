@@ -21,7 +21,6 @@ export default class SaveSystem {
             const json = isDev ? raw : atob(raw);
             return Object.assign(new GameState(), JSON.parse(json));
         } catch (e) {
-            console.error('Save load failed:', e);
             return null;
         }
     }
@@ -34,6 +33,7 @@ export default class SaveSystem {
     createNew(): GameState {
         const state = new GameState();
         state.money = STARTING_MONEY;
+        state.achievements = [];
         return state;
     }
 

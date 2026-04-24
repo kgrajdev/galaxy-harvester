@@ -22,4 +22,11 @@ export default class GameState {
         isBgMusicOn: true,
         isSoundEffectsOn: true,
     };
+    achievements: string[];
 }
+export type AchievementDefinition = {
+    id: string;
+    title: string;
+    description: string;
+    condition: (state: GameState) => boolean;
+};

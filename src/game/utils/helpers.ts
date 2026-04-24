@@ -28,8 +28,6 @@ export function createStarfield(scene: Phaser.Scene, width: number, height: numb
 }
 
 export function createCometField(scene: Phaser.Scene, width: number, height: number) {
-    console.log('adding comets');
-
     const meteorKeys = [
         'meteorBrown_big1','meteorBrown_big2','meteorBrown_big3','meteorBrown_big4',
         'meteorBrown_med1','meteorBrown_med3',

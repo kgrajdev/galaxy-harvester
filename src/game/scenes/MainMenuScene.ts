@@ -13,6 +13,7 @@ export class MainMenuScene extends Scene {
 
     startButton: Phaser.GameObjects.Text;
     resumeButton: Phaser.GameObjects.Text;
+    achievementsButton: Phaser.GameObjects.Text;
     settingsButton: Phaser.GameObjects.Text;
     cursorManager!: CursorManager;
 
@@ -95,8 +96,30 @@ export class MainMenuScene extends Scene {
                 });
         }
 
+        // ==== Achievements
+        this.achievementsButton = this.add.text(gameWidth/2, this.resumeButton.y+66*getScale(this), 'Achievements', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
+            .setOrigin(0.5)
+            .setInteractive({useHandCursor: false})
+            .setDepth(1000);
+        this.cursorManager.bindInteractive(this.achievementsButton);
+
+        this.achievementsButton
+            .on('pointerdown', () => {
+                this.soundManager.playClickSound();
+                openScene('AchievementsScene', this);
+            })
+            .on('pointerover', () => {
+                this.achievementsButton.setStyle({
+                    color: this.colors.get('themePrimaryLight')
+                })
+            }).on('pointerout', () => {
+                this.achievementsButton.setStyle({
+                    color: this.colors.get('themeLight')
+                })
+            });
+
         // ==== SETTINGS
-        this.settingsButton = this.add.text(gameWidth/2, this.resumeButton.y+66*getScale(this), 'Settings', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.settingsButton = this.add.text(gameWidth/2, this.achievementsButton.y+66*getScale(this), 'Settings', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setInteractive({useHandCursor: false})
             .setDepth(1000);

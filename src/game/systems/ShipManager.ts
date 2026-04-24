@@ -172,6 +172,7 @@ export default class ShipManager {
 
         this.saveSystem.save(this.state);
         this.game.events.emit('moneyChanged', {earned: earnings, balance: this.state.money});
+        this.game.events.emit('shipReturned');
     }
 
     spawnStarterShip() {

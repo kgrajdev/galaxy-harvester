@@ -9,7 +9,7 @@ This is a simple clicker-incremental game built in less than 10 days.
 
 # How to Play
 
-- interact with the UI
+- interact with the UI using the mouse
 
 # Achievements
 

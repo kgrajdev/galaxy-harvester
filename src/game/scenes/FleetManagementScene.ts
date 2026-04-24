@@ -205,6 +205,7 @@ export default class FleetManagementScene extends Phaser.Scene {
                         title: 'Ship Purchased!',
                         message: `${type.name} added to fleet`
                     });
+                    this.game.events.emit('shipPurchased');
                 })
                 .on('pointerover', () => {
                     button.setStyle({
@@ -337,6 +338,7 @@ export default class FleetManagementScene extends Phaser.Scene {
                         title: 'Ship Upgraded!',
                         message: `Autopilot enabled for ${ship.typeId}`
                     });
+                    this.game.events.emit('autopilotPurchased');
                 })
                 .on('pointerover', () => {
                     autopilotBuyBtn.setStyle({
@@ -382,6 +384,7 @@ export default class FleetManagementScene extends Phaser.Scene {
                     title: 'Ship Scrapped!',
                     message: `${ship.typeId} has been deleted`
                 });
+                this.game.events.emit('shipScrapped');
             })
             .on('pointerover', () => {
                 scrapShipBtn.setStyle({
@@ -460,6 +463,7 @@ export default class FleetManagementScene extends Phaser.Scene {
                         title: 'Ship Upgraded!',
                         message: `${type} upgraded to Level ${nextLevel}`
                     });
+                    this.game.events.emit('upgradePurchased');
                 })
                 .on('pointerover', () => {
                     upgradeShipBtn.setStyle({
@@ -523,7 +527,7 @@ export default class FleetManagementScene extends Phaser.Scene {
     persist() {
         this.saveSystem.save(this.state);
         this.registry.set('gameState', this.state);
-        this.scene.restart();
+        this.time.delayedCall(100, ()=> this.scene.restart(), [], this);
     }
 
 
