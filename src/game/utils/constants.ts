@@ -11,7 +11,8 @@ export const PLANET_LAYERS = {
 
 export const PLANET_COUNT = 5; // planets per map
 
-export const STARTING_MONEY = 10000000;
+// 158500 is good for testing
+export const STARTING_MONEY = 2220;
 
 export const RESOURCE_TYPES = [
     { id: 'carbon',    name: 'Carbon',         value: 5 },
@@ -101,7 +102,7 @@ export const MAIN_MENU_ITEM_STYLES = {fontFamily: 'KenneySpace', align: 'center'
 
 export const GAME_DEBUG = false;
 export const PLANET_SPACING_MIN_GAP = 35;
-export const PLANET_SPACING_EDGE_PADDING = 60;
+export const PLANET_SPACING_EDGE_PADDING = 80;
 
 export const DOCK_LAYOUT = {
     maxPerRow: 4,

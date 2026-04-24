@@ -52,7 +52,7 @@ export class SettingsScene extends Scene {
             .setInteractive({useHandCursor: false});
         this.cursorManager.bindInteractive(this.backButton);
         this.backButton.on('pointerdown', () => {
-            this.soundManager.playClickSound();
+            this.soundManager.playClickBackSound();
             openScene('MainMenuScene', this);
         }).on('pointerover', () => {
             this.backButton.setStyle({

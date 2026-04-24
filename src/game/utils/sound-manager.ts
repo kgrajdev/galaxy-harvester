@@ -11,6 +11,7 @@ export default class SoundManager {
     clickSound!: Phaser.Sound.BaseSound;
     clickErrorSound!: Phaser.Sound.BaseSound;
     clickBackSound!: Phaser.Sound.BaseSound;
+    purchasedSound!: Phaser.Sound.BaseSound;
     bgMusic!: Phaser.Sound.WebAudioSound | Phaser.Sound.HTML5AudioSound;
     saveSystem = new SaveSystem();
 
@@ -21,6 +22,7 @@ export default class SoundManager {
         this.clickSound = this.scene.sound.add('selectSound');
         this.clickErrorSound = this.scene.sound.add('selectErrorSound');
         this.clickBackSound = this.scene.sound.add('selectBackSound');
+        this.purchasedSound = this.scene.sound.add('purchasedSound');
 
         this.bgMusic = (this.scene.sound.get('bgMusic') as Phaser.Sound.WebAudioSound)
             || this.scene.sound.add('bgMusic', {
@@ -70,6 +72,10 @@ export default class SoundManager {
     playClickBackSound() {
         if (!this.gameState.gameSettings.isSoundEffectsOn) return;
         this.clickBackSound.play();
+    }
+    playPurchasedSound() {
+        if (!this.gameState.gameSettings.isSoundEffectsOn) return;
+        this.purchasedSound.play();
     }
 
     setSoundEffectsEnabled(on: boolean) {
