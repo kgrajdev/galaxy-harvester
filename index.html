@@ -9,12 +9,24 @@
     <!-- Compatibility -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="Galaxy Harvester –  ">
-    <meta name="keywords" content="Galaxy Harvester, HTML5 game, incremental, clicker">
-    <meta name="author" content="KG Development">
+    <!-- SEO -->
+    <meta name="description" content="Galaxy Harvester is an idle space management game where you build a fleet of ships, harvest resources from planets, upgrade your fleet, and unlock automation." />
+    <meta name="keywords" content="idle game, space game, strategy game, resource management, spaceship game, incremental game, galaxy harvester" />
+    <meta name="author" content="Kamil Graj" />
 
-    <!-- Open Graph (Facebook, LinkedIn, etc.) -->
+    <!-- Open Graph (Facebook / Discord / LinkedIn) -->
+    <meta property="og:title" content="Galaxy Harvester" />
+    <meta property="og:description" content="Build a fleet, harvest planets, and automate your galactic empire." />
+    <meta property="og:type" content="game" />
+    <meta property="og:image" content="assets/game-harvester-logo.jpg" />
+    <meta property="og:url" content="https://yourdomain.com" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Galaxy Harvester" />
+    <meta name="twitter:description" content="Idle space fleet management game." />
+    <meta name="twitter:image" content="assets/game-harvester-logo.jpg" />
+
 
     <!-- Favicons -->
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
@@ -27,7 +39,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <link rel="stylesheet" href="/style.css">
-    <title>Galaxy Harvester</title>
+
+    <title>Galaxy Harvester – Idle Space Resource Game</title>
+
+    <!-- Structured Data (SEO boost for Google) -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "VideoGame",
+            "name": "Galaxy Harvester",
+            "description": "Idle space resource management game where players build fleets, harvest planets, and upgrade ships.",
+            "genre": ["Idle", "Strategy", "Simulation"],
+            "applicationCategory": "Game",
+            "operatingSystem": "Web Browser"
+        }
+    </script>
+
 </head>
 <body>
 <div id="game-container"></div>
