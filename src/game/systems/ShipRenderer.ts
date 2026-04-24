@@ -70,11 +70,17 @@ export default class ShipRenderer {
 
         const sprite = this.scene.add.image(from.x, from.y, texture)
             .setScale(getShipScale(this.scene, 'travel'))
-            .setDepth(7);
+            .setDepth(7)
+
+        const trail = this.scene.add.image(from.x+100, from.y+100, 'engine-trail')
+            .setScale(getShipScale(this.scene, 'travel') *2)
+            .setDepth(6)
+            .setAlpha(0.9);
 
         this.visuals.set(ship.id, {
             ...(this.visuals.get(ship.id) || {}),
-            travel: sprite
+            travel: sprite,
+            trail
         });
     }
 
@@ -82,19 +88,41 @@ export default class ShipRenderer {
         const v = this.visuals.get(ship.id);
         if (!v?.travel) return;
 
-        // position
-        v.travel.x = Phaser.Math.Linear(from.x, to.x, ship.progress);
-        v.travel.y = Phaser.Math.Linear(from.y, to.y, ship.progress);
+        // =========================
+        // SHIP POSITION
+        // =========================
+        const x = Phaser.Math.Linear(from.x, to.x, ship.progress);
+        const y = Phaser.Math.Linear(from.y, to.y, ship.progress);
 
-        const angle = Phaser.Math.Angle.Between(
-            v.travel.x,
-            v.travel.y,
-            to.x,
-            to.y
-        );
+        v.travel.x = x;
+        v.travel.y = y;
 
-        // sprite originally faces DOWN → adjust by +90° (PI/2)
+        // =========================
+        // ROTATION
+        // =========================
+        const angle = Phaser.Math.Angle.Between(x, y, to.x, to.y);
         v.travel.setRotation(angle - Math.PI / 2);
+
+        // =========================
+        // ENGINE TRAIL (FOLLOW + OFFSET)
+        // =========================
+        if (v.trail) {
+
+            const offsetDistance = 50;
+
+            v.trail.x = x - Math.cos(angle) * offsetDistance;
+            v.trail.y = y - Math.sin(angle) * offsetDistance;
+
+            v.trail.setRotation(angle - Math.PI / 2);
+
+            // subtle flicker for “engine burn”
+            v.trail.setAlpha(0.5 + Math.random() * 0.3);
+
+            // slight breathing scale
+            const pulse = 1.1 + Math.random() * 0.1;
+            v.trail.setScale(pulse);
+
+        }
     }
 
     destroyTravel(ship: Ship) {
@@ -102,7 +130,10 @@ export default class ShipRenderer {
         if (!v) return;
 
         v.travel?.destroy();
+        v.trail?.destroy();
+
         v.travel = null;
+        v.trail = null;
     }
 
     updateBar(ship: Ship) {

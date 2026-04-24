@@ -90,13 +90,20 @@ export default class StationPlacementSystem {
     renderStation(scene: Phaser.Scene) {
         if (!this.state.station) return;
 
-        scene.add.image(
+        const stationImage = scene.add.image(
             this.state.station.x,
             this.state.station.y,
             this.state.station.texture
         )
             .setDepth(5)
             .setScale(getStationScale(scene));
+        // ADD GLOW
+        (this.scene as any).stationGlow = stationImage.postFX.addGlow(
+            this.colors.getHex('themePrimaryLight'),
+            0,
+            0,
+            false
+        );
     }
 
     private spawnStation(station: any) {

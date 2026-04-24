@@ -19,7 +19,6 @@ import InfoPanelManager from "../systems/InfoPanelManager";
 import formatMoneyNumber from "../utils/format-money-number";
 import CursorManager from "../systems/CursorManager";
 import {getScale} from "../utils/scale";
-// import NotificationManager from "../systems/NotificationManager";
 
 export class GameScene extends Scene {
     soundManager!: SoundManager;
@@ -31,11 +30,11 @@ export class GameScene extends Scene {
     moneyText!: Phaser.GameObjects.Text;
     shipDetailText!: Phaser.GameObjects.Text;
     fleetButton: Phaser.GameObjects.Text;
-    // notificationManager: NotificationManager;
     stationPlacement!: StationPlacementSystem;
     infoPanelManager!: InfoPanelManager;
     shipManager!: ShipManager;
     shipRenderer!: ShipRenderer;
+    stationGlow?: Phaser.FX.Glow;
 
     constructor() {
         super('GameScene');
@@ -312,7 +311,7 @@ export class GameScene extends Scene {
     }
     shipOut(ship: Ship) {
         const visuals = this.shipRenderer.getVisual(ship.id);
-        if (ship.state === 'idle') {
+        if (ship.state === 'idle' || ship.state === 'charging') {
             visuals?.docked?.clearTint();
         }
     }
@@ -474,6 +473,17 @@ export class GameScene extends Scene {
                 this.shipRenderer.updateBar(ship);
             }
         });
+
+        if (this.stationGlow) {
+            const t = this.time.now * 0.003;
+
+            // smooth sine pulse
+            const strength = 1 + Math.sin(t) * 0.5;
+
+            this.stationGlow.outerStrength = strength;
+            this.stationGlow.innerStrength = strength * 0.3;
+        }
+
     }
 
     spawnMoneyText(amount: number) {

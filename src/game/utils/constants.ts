@@ -11,7 +11,7 @@ export const PLANET_LAYERS = {
 
 export const PLANET_COUNT = 5; // planets per map
 
-export const STARTING_MONEY = 100000;
+export const STARTING_MONEY = 10000000;
 
 export const RESOURCE_TYPES = [
     { id: 'carbon',    name: 'Carbon',         value: 5 },

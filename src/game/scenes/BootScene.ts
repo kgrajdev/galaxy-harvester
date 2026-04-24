@@ -55,6 +55,8 @@ export class BootScene extends Scene {
         this.load.image('ship-interceptor', 'assets/ship/interceptor.png');
         this.load.image('ship-harvester', 'assets/ship/harvester.png');
         this.load.image('ship-freighter', 'assets/ship/freighter.png');
+        this.load.image('engine-trail', 'assets/ship/fire19.png');
+
         // preload station images
         this.load.image('station-1', 'assets/ship/spaceStation_1.png');
         this.load.image('station-2', 'assets/ship/spaceStation_2.png');
