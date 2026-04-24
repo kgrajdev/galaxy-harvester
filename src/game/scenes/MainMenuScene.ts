@@ -116,8 +116,6 @@ export class MainMenuScene extends Scene {
                     color: this.colors.get('themeLight')
                 })
             });
-        
-
 
     }
     
