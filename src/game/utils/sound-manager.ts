@@ -12,6 +12,7 @@ export default class SoundManager {
     clickErrorSound!: Phaser.Sound.BaseSound;
     clickBackSound!: Phaser.Sound.BaseSound;
     purchasedSound!: Phaser.Sound.BaseSound;
+    achievementUnlockedSound!: Phaser.Sound.BaseSound;
     bgMusic!: Phaser.Sound.WebAudioSound | Phaser.Sound.HTML5AudioSound;
     saveSystem = new SaveSystem();
 
@@ -23,6 +24,7 @@ export default class SoundManager {
         this.clickErrorSound = this.scene.sound.add('selectErrorSound');
         this.clickBackSound = this.scene.sound.add('selectBackSound');
         this.purchasedSound = this.scene.sound.add('purchasedSound');
+        this.achievementUnlockedSound = this.scene.sound.add('achievementUnlockedSound');
 
         this.bgMusic = (this.scene.sound.get('bgMusic') as Phaser.Sound.WebAudioSound)
             || this.scene.sound.add('bgMusic', {
@@ -76,6 +78,10 @@ export default class SoundManager {
     playPurchasedSound() {
         if (!this.gameState.gameSettings.isSoundEffectsOn) return;
         this.purchasedSound.play();
+    }
+    playAchievementUnlockedSound() {
+        if (!this.gameState.gameSettings.isSoundEffectsOn) return;
+        this.achievementUnlockedSound.play();
     }
 
     setSoundEffectsEnabled(on: boolean) {

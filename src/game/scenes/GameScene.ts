@@ -19,6 +19,7 @@ import InfoPanelManager from "../systems/InfoPanelManager";
 import formatMoneyNumber from "../utils/format-money-number";
 import CursorManager from "../systems/CursorManager";
 import {getScale} from "../utils/scale";
+import {AchievementManager} from "../systems/AchievementManager";
 
 export class GameScene extends Scene {
     soundManager!: SoundManager;
@@ -32,6 +33,7 @@ export class GameScene extends Scene {
     fleetButton: Phaser.GameObjects.Text;
     stationPlacement!: StationPlacementSystem;
     infoPanelManager!: InfoPanelManager;
+    achievementManager!: AchievementManager;
     shipManager!: ShipManager;
     shipRenderer!: ShipRenderer;
     stationGlow?: Phaser.FX.Glow;
@@ -44,6 +46,7 @@ export class GameScene extends Scene {
         const { gameWidth, gameHeight } = fadeInScene(this);
         this.input.setTopOnly(true);
         this.state = this.registry.get('gameState');
+        this.achievementManager = new AchievementManager(this.game, this.state);
         this.cursorManager = new CursorManager(this);
         this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
         // this.notificationManager = new NotificationManager(this);
@@ -184,6 +187,9 @@ export class GameScene extends Scene {
             .setOrigin(0, 0.5)
             .setDepth(1000);
 
+        this.game.events.on('achievementUnlocked', () => {
+            this.soundManager.playAchievementUnlockedSound();
+        });
     }
 
 

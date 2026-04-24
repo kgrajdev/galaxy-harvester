@@ -34,6 +34,7 @@ export default class SaveSystem {
     createNew(): GameState {
         const state = new GameState();
         state.money = STARTING_MONEY;
+        state.achievements = [];
         return state;
     }
 

@@ -5,7 +5,7 @@ import {GameScene} from "./scenes/GameScene";
 import {SettingsScene} from "./scenes/SettingsScene";
 import FleetManagementScene from "./scenes/FleetManagementScene";
 import UIScene from "./scenes/UIScene";
-// import {AchievementsScene} from "./scenes/AchievementsScene";
+import {AchievementsScene} from "./scenes/AchievementsScene";
 
 // Find out more information about the Game Config at:
 // https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -25,8 +25,8 @@ const config: Types.Core.GameConfig = {
         GameScene,
         SettingsScene,
         FleetManagementScene,
-        UIScene
-        // AchievementsScene
+        UIScene,
+        AchievementsScene
     ],
     pixelArt: true
 };
