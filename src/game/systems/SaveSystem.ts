@@ -21,7 +21,6 @@ export default class SaveSystem {
             const json = isDev ? raw : atob(raw);
             return Object.assign(new GameState(), JSON.parse(json));
         } catch (e) {
-            console.error('Save load failed:', e);
             return null;
         }
     }
