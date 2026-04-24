@@ -44,7 +44,8 @@ export class SettingsScene extends Scene {
         // ===== MENU BUTTON
         this.backButton = this.add.text(gameWidth - gameWidth + 25, gameHeight - gameHeight + 25, 'Back', {
             fontFamily: 'KenneyFutureNarrow',
-            fontSize: `${Math.round(40 * getScale(this))}px`,
+            align: 'center',
+            fontSize: `${Math.round(25 * getScale(this))}px`,
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)

@@ -103,4 +103,18 @@ export const GAME_DEBUG = false;
 export const PLANET_SPACING_MIN_GAP = 35;
 export const PLANET_SPACING_EDGE_PADDING = 60;
 
-export const INTRO_MESSAGE = '';
+export const DOCK_LAYOUT = {
+    maxPerRow: 4,
+    spacingX: 50,
+    spacingY: 50,
+    offsetX: 33,
+    maxRows: 2
+};
+
+export const INTRO_MESSAGE = `Welcome Commander\n\n` +
+    ` ` +
+    `- Place your station.\n` +
+    `- Send ships to planets\n` +
+    `to Harvest resources.\n` +
+    `- Earn money to upgrade\n` +
+    `and expand your fleet.`;

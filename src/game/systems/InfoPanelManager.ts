@@ -1,106 +1,188 @@
 import Planet from "../models/Planet";
 import ColorScheme from "../utils/color-theme";
+import CursorManager from "./CursorManager";
+import { getScale } from "../utils/scale";
+import { RESOURCE_TYPES } from "../utils/constants";
 
 export default class InfoPanelManager {
-    panelActive: boolean = false
+    panelActive: boolean = false;
     activePanel?: Phaser.GameObjects.Container;
     colors = new ColorScheme();
 
     constructor(
         private scene: Phaser.Scene,
-    ){}
+    ) {}
 
-
-    buildPlanetDetails(planet: Planet){
+    buildPlanetDetails(planet: Planet, cursorManager: CursorManager) {
+        // === Cleanup existing panel
         if (this.activePanel) {
             this.activePanel.destroy();
             this.panelActive = false;
         }
+
         this.panelActive = true;
 
-        // === build the panel container
-        const infoPanelContainer = this.scene.add.container(-this.scene.scale.width, 0).setDepth(1000);
+        const { width, height } = this.scene.scale;
 
-        const infoPanelBg = this.scene.add.rectangle(0, 0, this.scene.scale.width, this.scene.scale.height, 0x000000)
-            .setAlpha(0.90)
+        // === Container (off-screen for slide-in)
+        const infoPanelContainer = this.scene.add
+            .container(-width, 0)
+            .setDepth(1000);
+
+        // === Background
+        const infoPanelBg = this.scene.add.rectangle(0, 0, width, height, 0x000000)
+            .setAlpha(0.99)
             .setOrigin(0)
-            .setDepth(1001)
             .setInteractive();
-        const infoPanelCloseBtn = this.scene.add.text(infoPanelBg.width-100, 50, `Close`, {
+
+        // === Close button
+        const infoPanelCloseBtn = this.scene.add.text(width - 100, 50, 'Close', {
             fontFamily: 'KenneyFutureNarrow',
-            fontSize: '25px',
-            color: this.colors.get('themeLight'),
-            fontStyle: 'bold',
-            padding: { x: 8, y: 4 },
-            backgroundColor: 'rgba(0,0,0,0.6)'
+            fontSize: `${Math.round(30 * getScale(this.scene))}px`,
+            color: this.colors.get('themeLight')
         })
             .setOrigin(0.5)
-            .setInteractive({useHandCursor: true})
+            .setInteractive({useHandCursor: false})
             .setDepth(1002);
-        const infoPanelPlanetName = this.scene.add.text(infoPanelBg.width/2, 50, `${planet.name}`, {
+
+        cursorManager.bindInteractive(infoPanelCloseBtn);
+
+        // === Planet name
+        const infoPanelPlanetName = this.scene.add.text(width / 2, 50, planet.name, {
             fontFamily: 'KenneyFutureNarrow',
-            fontSize: '35px',
-            color: '#ffffff',
-            fontStyle: 'bold',
+            fontSize: `${Math.round(30 * getScale(this.scene))}px`,
+            color: this.colors.get('themeLight'),
             padding: { x: 8, y: 4 },
-            backgroundColor: 'rgba(0,0,0,0.6)'
         })
             .setOrigin(0.5)
             .setDepth(1002);
 
-        infoPanelContainer.add([infoPanelBg, infoPanelCloseBtn, infoPanelPlanetName    ]);
+        // =============================
+        // 🌍 RESOURCES SECTION
+        // =============================
+
+        const startY = 120;
+        const lineHeight = 35;
+
+        const header = this.scene.add.text(
+            40,
+            startY,
+            'Resources',
+            {
+                fontFamily: 'KenneyFutureNarrow',
+                fontSize: `${Math.round(24 * getScale(this.scene))}px`,
+                color: this.colors.get('themePrimaryLight')
+            }
+        ).setOrigin(0);
+
+        // Map + sort resources by value
+        const resources = planet.resources
+            .map((res: { id: any; }) => {
+                const id = res.id;
+                return RESOURCE_TYPES.find(r => r.id === id);
+            })
+            .filter(Boolean)
+            .sort((a: any, b: any) => b!.value - a!.value);
+
+        const resourceTexts: Phaser.GameObjects.GameObject[] = [];
+
+        resources.forEach((resource: { name: string | string[]; value: any; }, index: number) => {
+            if (!resource) return;
+
+            const y = startY + 40 + (index * lineHeight);
+
+            // === Name
+            const nameText = this.scene.add.text(
+                40,
+                y,
+                resource.name,
+                {
+                    fontFamily: 'KenneyFutureNarrow',
+                    fontSize: `${Math.round(20 * getScale(this.scene))}px`,
+                    color: this.colors.get('themeLight')
+                }
+            ).setOrigin(0);
+
+            // === Value
+            const valueText = this.scene.add.text(
+                350,
+                y,
+                `Value: $${resource.value}`,
+                {
+                    fontFamily: 'KenneyFutureNarrow',
+                    fontSize: `${Math.round(20 * getScale(this.scene))}px`,
+                    color: this.colors.get('themeLight')
+                }
+            ).setOrigin(0);
+
+            // // === Highlight best resource
+            // if (index === 0) {
+            //     nameText.setStyle({ fontStyle: 'bold' });
+            //     valueText.setStyle({ color: '#ffff00' });
+            // }
+
+            resourceTexts.push(nameText, valueText);
+        });
+
+        // =============================
+        // 📦 Assemble container
+        // =============================
+
+        infoPanelContainer.add([
+            infoPanelBg,
+            infoPanelPlanetName,
+            infoPanelCloseBtn,
+            header,
+            ...resourceTexts
+        ]);
+
+        // =============================
+        // ❌ Close interactions
+        // =============================
 
         infoPanelCloseBtn
             .on('pointerdown', () => {
-                // this.scene.game.events.emit('planetInfoPanelCloseClicked', infoPanelContainer);
-                this.slidePanelOut(infoPanelContainer)
-        })
+                this.slidePanelOut(infoPanelContainer);
+            })
             .on('pointerover', () => {
                 infoPanelCloseBtn.setStyle({
                     color: this.colors.get('themePrimaryLight')
-                })
-        })
+                });
+            })
             .on('pointerout', () => {
                 infoPanelCloseBtn.setStyle({
                     color: this.colors.get('themeLight')
-                })
-        });
+                });
+            });
 
         this.activePanel = infoPanelContainer;
         return infoPanelContainer;
     }
 
-    slidePanelIn(infoPanelContainer: Phaser.GameObjects.Container){
+    slidePanelIn(infoPanelContainer: Phaser.GameObjects.Container) {
         if (!infoPanelContainer) return;
 
         this.scene.tweens.add({
             targets: infoPanelContainer,
             x: 0,
-            y: 0,
             duration: 150,
-            ease: 'Linear',
-            onComplete: () => {
-                console.log('info panel opened');
-            }
+            ease: 'Linear'
         });
     }
 
-    slidePanelOut(infoPanelContainer: Phaser.GameObjects.Container){
+    slidePanelOut(infoPanelContainer: Phaser.GameObjects.Container) {
         if (!infoPanelContainer) return;
 
         this.scene.tweens.add({
             targets: infoPanelContainer,
             x: -this.scene.scale.width,
-            y: 0,
             duration: 150,
             ease: 'Linear',
             onComplete: () => {
-                // cleanup after closing
                 this.panelActive = false;
                 infoPanelContainer.destroy();
                 this.activePanel = undefined;
             }
         });
     }
-
 }
