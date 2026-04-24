@@ -1,8 +1,10 @@
 import {Ship} from "../models/Ship";
 import {getShipScale} from "../utils/scale";
+import ColorScheme from "../utils/color-theme";
 
 export default class ShipRenderer {
     private visuals = new Map<string, any>();
+    colors = new ColorScheme();
 
     constructor(private scene: Phaser.Scene) {}
 
@@ -25,7 +27,7 @@ export default class ShipRenderer {
         v.barBgOutline = null;
     }
 
-    createDocked(ship: Ship, x: number, y: number, cursorManager: any, onClick?: (ship: Ship) => void) {
+    createDocked(ship: Ship, x: number, y: number, cursorManager: any, onClick?: (ship: Ship) => void, onOver?: (ship: Ship) => void, onOut?: (ship: Ship) => void) {
         this.removeDocked(ship);
 
         const texture = `ship-${ship.typeId}`;
@@ -37,6 +39,10 @@ export default class ShipRenderer {
         cursorManager.bindInteractive(sprite);
         if (onClick) {
             sprite.on('pointerdown', () => onClick(ship));
+        }if (onOver) {
+            sprite.on('pointerover', () => onOver(ship));
+        }if (onOut) {
+            sprite.on('pointerout', () => onOut(ship));
         }
 
         const barBgOutline = this.scene.add.rectangle(x, y + 25, 28, 9, 0xffffff).setDepth(5);

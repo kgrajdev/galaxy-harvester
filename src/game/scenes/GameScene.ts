@@ -8,7 +8,7 @@ import {
     GAME_DEBUG, INTRO_MESSAGE,
 } from "../utils/constants";
 import ColorScheme from "../utils/color-theme";
-import { createStarfield, openScene } from "../utils/helpers";
+import {createCometField, createStarfield, openScene} from "../utils/helpers";
 import StationPlacementSystem from "../systems/StationPlacementSystem";
 import ShipManager from "../systems/ShipManager";
 import ShipRenderer from "../systems/ShipRenderer";
@@ -66,6 +66,7 @@ export class GameScene extends Scene {
 
         // ===== RENDER WORLD =====
         createStarfield(this, gameWidth, gameHeight);
+        createCometField(this, gameWidth, gameHeight);
         this.renderPlanets();
 
         // ===== MENU =====
@@ -283,7 +284,9 @@ export class GameScene extends Scene {
                 baseX + 33 + xOffset,
                 baseY + yOffset,
                 this.cursorManager,
-                (s) => this.toggleShip(s)
+                (onShipClick) => this.toggleShip(onShipClick),
+                (onShipOver) => this.shipOver(onShipOver),
+                (onShipOut) => this.shipOut(onShipOut),
             );
         });
     }
@@ -302,12 +305,24 @@ export class GameScene extends Scene {
         });
     }
 
+    shipOver(ship: Ship) {
+        const visuals = this.shipRenderer.getVisual(ship.id);
+        if (ship.state === 'idle' || ship.state === 'charging') {
+            visuals?.docked?.setTint(this.colors.getHex('themeSecondaryDark'));
+        }
+    }
+    shipOut(ship: Ship) {
+        const visuals = this.shipRenderer.getVisual(ship.id);
+        if (ship.state === 'idle') {
+            visuals?.docked?.clearTint();
+        }
+    }
     toggleShip(ship: Ship) {
         const visuals = this.shipRenderer.getVisual(ship.id);
         if (ship.state === 'harvesting') return; // prevent from jump-starting travel when harvesting
 
         if (ship.state === 'selected') {
-
+            this.soundManager.playClickSound();
             if (ship.autoPilot) {
                 // restart charging
                 ship.state = 'charging';
@@ -331,6 +346,7 @@ export class GameScene extends Scene {
 
             ship.state = 'selected';
 
+            this.soundManager.playClickSound();
             visuals?.docked?.setTint(this.colors.getHex('themeSecondaryLight'));
             this.toggleShipDetails(ship, true);
         }
@@ -382,7 +398,9 @@ export class GameScene extends Scene {
                     planet.x - planet.radius/2 + (index * 50),
                     planet.y + 32,
                     this.cursorManager,
-                    (s) => this.toggleShip(s)
+                    (onShipClick) => this.toggleShip(onShipClick),
+                    (onShipOver) => this.shipOver(onShipOver),
+                    (onShipOut) => this.shipOut(onShipOut),
                 );
                 break;
 
@@ -406,8 +424,6 @@ export class GameScene extends Scene {
                         ship => ship.state === 'idle' || ship.state === 'charging'
                     );
 
-
-
                     dockedShips.forEach((ship, index) => {
 
                         const row = Math.floor(index / MAX_PER_ROW);
@@ -424,7 +440,9 @@ export class GameScene extends Scene {
                             baseX + 33 + xOffset,
                             baseY + yOffset,
                             this.cursorManager,
-                            (s) => this.toggleShip(s)
+                            (onShipClick) => this.toggleShip(onShipClick),
+                            (onShipOver) => this.shipOver(onShipOver),
+                            (onShipOut) => this.shipOut(onShipOut),
                         );
                     });
                 }

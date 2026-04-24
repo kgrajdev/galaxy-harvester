@@ -64,6 +64,21 @@ export class BootScene extends Scene {
         this.load.image('logo-styled', 'assets/game-harvester-logo.jpg');
         this.load.image('logo-plain', 'assets/game-harvester-logo-plain.png');
         this.load.image('bg-piece', 'assets/black.png');
+
+        // preload meteors
+        const meteorKeys = [
+            'meteorBrown_big1','meteorBrown_big2','meteorBrown_big3','meteorBrown_big4',
+            'meteorBrown_med1','meteorBrown_med3',
+            'meteorBrown_small1','meteorBrown_small2',
+            'meteorBrown_tiny1','meteorBrown_tiny2',
+            'meteorGrey_big1','meteorGrey_big2','meteorGrey_big3','meteorGrey_big4',
+            'meteorGrey_med1','meteorGrey_med2',
+            'meteorGrey_small1','meteorGrey_small2',
+            'meteorGrey_tiny1','meteorGrey_tiny2'
+        ];
+        meteorKeys.forEach(key => {
+            this.load.image(key, `assets/meteors/${key}.png`);
+        });
     }
 
     create(): void {

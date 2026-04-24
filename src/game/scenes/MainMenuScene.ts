@@ -4,7 +4,7 @@ import SoundManager from "../utils/sound-manager";
 import ColorScheme from "../utils/color-theme";
 import SaveSystem from "../systems/SaveSystem";
 import {getScale} from "../utils/scale";
-import {createBackground, openScene} from "../utils/helpers";
+import {createMainMenuBackground, openScene} from "../utils/helpers";
 import CursorManager from "../systems/CursorManager";
 
 export class MainMenuScene extends Scene {
@@ -36,7 +36,7 @@ export class MainMenuScene extends Scene {
 
         this.add.image(gameWidth/2, gameHeight/3.8, 'logo-plain').setOrigin(0.5).setScale(getScale(this)/2).setDepth(1);
 
-        createBackground(this, gameWidth, gameHeight);
+        createMainMenuBackground(this, gameWidth, gameHeight);
 
         // ==== START
         this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})

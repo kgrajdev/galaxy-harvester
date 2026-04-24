@@ -127,6 +127,7 @@ export default class StationPlacementSystem {
 
         const valid = this.isValidStationPosition(x, y);
 
+        //todo replace with class
         const color = valid ? 0x00ff00 : 0xff0000;
 
         this.ghostStation.setTint(color);
