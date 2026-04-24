@@ -5,8 +5,7 @@ import GameState from "../models/GameState";
 import { generateMap } from "../systems/GalaxyGenerator";
 import SaveSystem from "../systems/SaveSystem";
 import {
-    GAME_DEBUG,
-    MAIN_MENU_ITEM_STYLES,
+    GAME_DEBUG, INTRO_MESSAGE,
 } from "../utils/constants";
 import ColorScheme from "../utils/color-theme";
 import { createStarfield, openScene } from "../utils/helpers";
@@ -70,10 +69,17 @@ export class GameScene extends Scene {
         this.renderPlanets();
 
         // ===== MENU =====
-        this.menuButton = this.add.text(100, 25, 'Menu', MAIN_MENU_ITEM_STYLES)
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true })
-            .setDepth(1000)
+        this.menuButton = this.add.text(25, 25, 'Menu', {
+            fontFamily: 'KenneyFutureNarrow',
+            align: 'center',
+            fontSize: `${Math.round(25 * getScale(this))}px`,
+            color: this.colors.get('themeLight')
+        })
+            .setOrigin(0, 0.5)
+            .setInteractive({ useHandCursor: false })
+            .setDepth(1000);
+        this.cursorManager.bindInteractive(this.menuButton);
+        this.menuButton
             .on('pointerdown', () => {
                 this.soundManager.playClickSound();
                 openScene('MainMenuScene', this);
@@ -105,8 +111,7 @@ export class GameScene extends Scene {
         );
         // todo - add welcome thing before allowing the user to place station
         if (!this.state.station) {
-            this.showIntroOverlay();
-            // this.stationPlacement.enableStationPlacement();
+            this.showIntroOverlay(gameWidth, gameHeight);
         }
         this.stationPlacement.renderStation(this);
 
@@ -128,7 +133,12 @@ export class GameScene extends Scene {
             this.renderShips();
         });
 
-        this.moneyText = this.add.text(this.menuButton.x+this.menuButton.width+50, 25, '', MAIN_MENU_ITEM_STYLES)
+        this.moneyText = this.add.text(gameWidth/2, 25, '', {
+            fontFamily: 'KenneyFutureNarrow',
+            align: 'center',
+            fontSize: `${Math.round(25 * getScale(this))}px`,
+            color: this.colors.get('themeLight')
+        })
             .setOrigin(0.5)
             .setDepth(1000);
         this.updateMoneyUI({
@@ -136,14 +146,31 @@ export class GameScene extends Scene {
             balance: this.state.money
         });
 
-        this.fleetButton = this.add.text(this.moneyText.x+this.moneyText.width+50, 25, 'Fleet', MAIN_MENU_ITEM_STYLES)
-            .setOrigin(0.5)
+        this.fleetButton = this.add.text(this.menuButton.x, this.menuButton.y+50, 'Fleet', {
+            fontFamily: 'KenneyFutureNarrow',
+            align: 'center',
+            fontSize: `${Math.round(25 * getScale(this))}px`,
+            color: this.colors.get('themeLight')
+        })
+            .setOrigin(0, 0.5)
             .setDepth(1000)
-            .setInteractive({ useHandCursor: true });
-        this.fleetButton.on('pointerdown', () => {
-            this.soundManager.playClickSound();
-            openScene('FleetManagementScene', this);
-        });
+            .setInteractive({ useHandCursor: false });
+        this.cursorManager.bindInteractive(this.fleetButton);
+        this.fleetButton
+            .on('pointerdown', () => {
+                this.soundManager.playClickSound();
+                openScene('FleetManagementScene', this);
+            })
+            .on('pointerover', () => {
+                this.fleetButton.setStyle({
+                    color: this.colors.get('themePrimaryLight')
+                });
+            })
+            .on('pointerout', () => {
+                this.fleetButton.setStyle({
+                    color: this.colors.get('themeLight')
+                });
+            });
 
         // === event listen
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
@@ -190,37 +217,40 @@ export class GameScene extends Scene {
                 .setBlendMode(Phaser.BlendModes.SOFT_LIGHT)
                 .setAlpha(0.5);
 
-            container.add([base, noise, light]);
-
             // LABEL
             const label = this.add.text(
-                planet.x,
-                planet.y,
+                0,
+                -40,
                 planet.name,
                 {
                     fontFamily: 'KenneyFutureNarrow',
                     fontSize: `${Math.round(15 * getScale(this))}px`,
                     color: this.colors.get('themeLight'),
                     fontStyle: 'bold',
-                    padding: { x: 18, y: 12 },
-                    backgroundColor: 'rgba(0,0,0,0.1)'
+                    padding: { x: 5, y: 5 },
+                    backgroundColor: 'rgba(0,0,0,0.75)'
                 }
             )
+                .setAlpha(0)
                 .setOrigin(0.5)
-                .setDepth(10)
-                .setInteractive({ useHandCursor: true });
+                .setDepth(10);
 
-            label.on('pointerdown', () => this.onPlanetClicked(planet));
-
-            label.on('pointerover', () => {
-                label.setStyle({ backgroundColor: 'rgba(255,255,255,0.2)' });
-                planetGlow = base.postFX.addGlow(0xffffff, 5, 0, false);
-            });
-
-            label.on('pointerout', () => {
-                label.setStyle({ backgroundColor: 'rgba(0,0,0,0.6)' });
-                base.postFX.remove(planetGlow);
-            });
+            container.add([base, noise, light, label]);
+            base.setInteractive({useHandCursor: false})
+            this.cursorManager.bindInteractive(base);
+            base
+                .on('pointerdown', () => {
+                    this.soundManager.playClickSound();
+                    this.onPlanetClicked(planet)
+                })
+                .on('pointerover', () => {
+                    label.setAlpha(1)
+                    planetGlow = base.postFX.addGlow(0xffffff, 5, 0, false);
+                })
+                .on('pointerout', () => {
+                    label.setAlpha(0)
+                    base.postFX.remove(planetGlow);
+                });
         });
     }
 
@@ -301,7 +331,7 @@ export class GameScene extends Scene {
 
             ship.state = 'selected';
 
-            visuals?.docked?.setTint(0x00ffcc);
+            visuals?.docked?.setTint(this.colors.getHex('themeSecondaryLight'));
             this.toggleShipDetails(ship, true);
         }
     }
@@ -326,7 +356,7 @@ export class GameScene extends Scene {
         if (ship) {
             this.shipManager.sendShip(ship, planet, this.time.now);
         } else {
-            const planetInfo = this.infoPanelManager.buildPlanetDetails(planet);
+            const planetInfo = this.infoPanelManager.buildPlanetDetails(planet, this.cursorManager);
             this.infoPanelManager.slidePanelIn(planetInfo!);
         }
     }
@@ -435,11 +465,11 @@ export class GameScene extends Scene {
 
         const text = this.add.text(x, y, `+${formatMoneyNumber.format(amount)}`, {
             fontFamily: 'KenneyFutureNarrow',
-            fontSize: `${Math.round(20 * getScale(this))}px`,
-            color: this.colors.get('themeLight')
+            fontSize: `${Math.round(30 * getScale(this))}px`,
+            color: this.colors.get('themeSecondaryLight')
         })
             .setOrigin(0.5)
-            .setDepth(1000);
+            .setDepth(999);
 
         this.tweens.add({
             targets: text,
@@ -450,24 +480,20 @@ export class GameScene extends Scene {
             onComplete: () => text.destroy()
         });
     }
-    showIntroOverlay() {
-        const { width, height } = this.scale;
+    showIntroOverlay(gameWidth: number, gameHeight: number) {
 
-        const bg = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6)
+        const bg = this.add.rectangle(0, 0, gameWidth, gameHeight, 0x000000, 0.88)
             .setInteractive()
+            .setOrigin(0)
             .setDepth(10000);
 
-        const panel = this.add.rectangle(width / 2, height / 2, 600, 420, 0x111111, 0.99)
+        const panel = this.add.rectangle(gameWidth / 2, gameHeight / 2, gameWidth*0.66, gameHeight*0.75, 0x000000, 0.99)
             .setStrokeStyle(2, 0xffffff)
+            .setOrigin(0.5)
             .setDepth(10001);
 
-        const text = this.add.text(width / 2, height / 2 - 40,
-            `Welcome Commander\n\n` +
-            ` ` +
-            `• Place your station\n` +
-            `• Send ships to planets\n` +
-            `• Harvest resources\n` +
-            `• Earn money & expand your fleet`,
+        const text = this.add.text(gameWidth / 2, gameHeight / 2 - 40,
+            INTRO_MESSAGE,
             {
                 fontFamily: 'KenneyFutureNarrow',
                 fontSize: `${Math.round(25 * getScale(this))}px`,
@@ -477,7 +503,7 @@ export class GameScene extends Scene {
             }
         ).setOrigin(0.5).setDepth(10002);
 
-        const button = this.add.text(width / 2, height / 2 + 110,
+        const button = this.add.text(gameWidth / 2, gameHeight / 2 + 130,
             '[ Begin ]',
             {
                 fontFamily: 'KenneyFutureNarrow',
@@ -495,6 +521,7 @@ export class GameScene extends Scene {
             panel.destroy();
             text.destroy();
             button.destroy();
+            this.soundManager.playClickSound();
 
             // 👉 NOW enable placement
             this.time.delayedCall(100, () => {
