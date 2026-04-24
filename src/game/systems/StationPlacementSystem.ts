@@ -2,12 +2,14 @@ import GameState from "../models/GameState";
 import { getStationScale } from "../utils/scale";
 import { PLANET_SPACING_EDGE_PADDING, PLANET_SPACING_MIN_GAP } from "../utils/constants";
 import { DOCK_LAYOUT } from "../utils/constants";
+import ColorScheme from "../utils/color-theme";
 
 export default class StationPlacementSystem {
     private textures = ['station-1', 'station-2', 'station-3'];
     private ghostStation!: Phaser.GameObjects.Image;
     private placementArea!: Phaser.GameObjects.Rectangle;
     private selectedTexture!: string;
+    colors = new ColorScheme();
 
     constructor(
         private scene: Phaser.Scene,
@@ -115,7 +117,7 @@ export default class StationPlacementSystem {
 
         // ===== UPDATE GHOST =====
         this.ghostStation.setPosition(x, y);
-        this.ghostStation.setAlpha(0.6);
+        this.ghostStation.setAlpha(0.66);
 
         // ===== UPDATE PLACEMENT AREA =====
         const shipsWidth = (DOCK_LAYOUT.maxPerRow - 1) * DOCK_LAYOUT.spacingX;
@@ -127,11 +129,9 @@ export default class StationPlacementSystem {
 
         const valid = this.isValidStationPosition(x, y);
 
-        //todo replace with class
-        const color = valid ? 0x00ff00 : 0xff0000;
+        const color = valid ? this.colors.getHex('themeSuccess', 0.33) : this.colors.getHex('themeError', 0.33);
 
-        this.ghostStation.setTint(color);
-        this.placementArea.setFillStyle(color, 0.25);
+        this.placementArea.setFillStyle(color);
     }
 
     private isValidStationPosition(x: number, y: number): boolean {

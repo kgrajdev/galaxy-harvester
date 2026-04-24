@@ -1,10 +1,8 @@
 import {Ship} from "../models/Ship";
 import {getShipScale} from "../utils/scale";
-import ColorScheme from "../utils/color-theme";
 
 export default class ShipRenderer {
     private visuals = new Map<string, any>();
-    colors = new ColorScheme();
 
     constructor(private scene: Phaser.Scene) {}
 

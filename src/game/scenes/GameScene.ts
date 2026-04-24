@@ -110,7 +110,6 @@ export class GameScene extends Scene {
             this.state,
             () => this.saveSystem.save(this.state),
         );
-        // todo - add welcome thing before allowing the user to place station
         if (!this.state.station) {
             this.showIntroOverlay(gameWidth, gameHeight);
         }
