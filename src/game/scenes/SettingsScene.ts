@@ -1,3 +1,4 @@
+import { UI_FONT, getTextSize } from "../utils/typography";
 import {Scene} from "phaser";
 import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
@@ -36,16 +37,16 @@ export class SettingsScene extends Scene {
         this.cursorManager = new CursorManager(this);
         this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
 
-        const verticalItemSpacing = 30;
+        const verticalItemSpacing = Math.max(24, 30 * getScale(this));
         this.state = this.registry.get('gameState');
         this.soundManager = SoundManager.getInstance(this, this.state);
         this.soundManager.playBackgroundMusic();
 
         // ===== MENU BUTTON
         this.backButton = this.add.text(gameWidth - gameWidth + 25, gameHeight - gameHeight + 25, 'Back', {
-            fontFamily: 'KenneyFutureNarrow',
+            fontFamily: UI_FONT,
             align: 'center',
-            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontSize: getTextSize(this, 25, 15),
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -66,9 +67,9 @@ export class SettingsScene extends Scene {
 
         // ===== MUSIC TOGGLE
         this.musicLabel = this.add.text(gameWidth - gameWidth + 20, this.backButton.y + 55, 'Music:', {
-            fontFamily: 'KenneyFutureNarrow',
+            fontFamily: UI_FONT,
             align: 'center',
-            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontSize: getTextSize(this, 25, 15),
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -76,8 +77,8 @@ export class SettingsScene extends Scene {
         this.musicToggle = this.add.text(this.musicLabel.x + this.musicLabel.width + 25, this.musicLabel.y,
             this.state.gameSettings.isBgMusicOn ? 'ON' : 'OFF',
             {
-                fontSize: `${Math.round(25 * getScale(this))}px`,
-                fontFamily: 'KenneyFutureNarrow', align: 'center',
+                fontSize: getTextSize(this, 25, 15),
+                fontFamily: UI_FONT, align: 'center',
                 color: this.colors.get(
                     this.state.gameSettings.isBgMusicOn ? 'themeSuccess' : 'themeError'
                 )
@@ -111,10 +112,10 @@ export class SettingsScene extends Scene {
             });
 
         // ===== SFX TOGGLE
-        this.sfxLabel = this.add.text(this.musicLabel.x, this.musicLabel.y + verticalItemSpacing * getScale(this), 'SFX:', {
-            fontFamily: 'KenneyFutureNarrow',
+        this.sfxLabel = this.add.text(this.musicLabel.x, this.musicLabel.y + verticalItemSpacing, 'SFX:', {
+            fontFamily: UI_FONT,
             align: 'center',
-            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontSize: getTextSize(this, 25, 15),
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -122,8 +123,8 @@ export class SettingsScene extends Scene {
         this.sfxToggle = this.add.text(this.sfxLabel.x + this.sfxLabel.width + 25, this.sfxLabel.y,
             this.state.gameSettings.isSoundEffectsOn ? 'ON' : 'OFF',
             {
-                fontSize: `${Math.round(25 * getScale(this))}px`,
-                fontFamily: 'KenneyFutureNarrow', align: 'center',
+                fontSize: getTextSize(this, 25, 15),
+                fontFamily: UI_FONT, align: 'center',
                 color: this.colors.get(
                     this.state.gameSettings.isSoundEffectsOn ? 'themeSuccess' : 'themeError'
                 )
@@ -159,12 +160,12 @@ export class SettingsScene extends Scene {
         // ===== VOLUME LABEL
         this.volumeLabel = this.add.text(
             this.sfxLabel.x,
-            this.sfxLabel.y + verticalItemSpacing * getScale(this),
+            this.sfxLabel.y + verticalItemSpacing,
             'Volume:',
             {
-                fontFamily: 'KenneyFutureNarrow',
+                fontFamily: UI_FONT,
                 align: 'center',
-                fontSize: `${Math.round(25 * getScale(this))}px`,
+                fontSize: getTextSize(this, 25, 15),
                 color: this.colors.get('themeLight')
             })
             .setOrigin(0, 0.5)
@@ -178,8 +179,8 @@ export class SettingsScene extends Scene {
             this.volumeLabel.y,
             `${Math.round(currentVolume * 100)}%`,
             {
-                fontSize: `${Math.round(25 * getScale(this))}px`,
-                fontFamily: 'KenneyFutureNarrow', align: 'center',
+                fontSize: getTextSize(this, 25, 15),
+                fontFamily: UI_FONT, align: 'center',
                 color: this.colors.get('themeLight')
             }
         )
@@ -191,7 +192,7 @@ export class SettingsScene extends Scene {
         const barHeight = 20 * getScale(this);
 
         const barX = this.volumeLabel.x;
-        const barY = this.volumeLabel.y + verticalItemSpacing * getScale(this);
+        const barY = this.volumeLabel.y + verticalItemSpacing;
 
         // background
         this.volumeBarBg = this.add.graphics().setDepth(2);
@@ -227,11 +228,11 @@ export class SettingsScene extends Scene {
         // ===== + BUTTON
         this.volumeUp = this.add.text(
             barX,
-            barY + barHeight + 15 * getScale(this),
+            barY + barHeight + Math.max(14, 15 * getScale(this)),
             '+ Volume',
             {
-                fontSize: `${Math.round(25 * getScale(this))}px`,
-                fontFamily: 'KenneyFutureNarrow',
+                fontSize: getTextSize(this, 25, 15),
+                fontFamily: UI_FONT,
                 align: 'center',
                 color: this.colors.get('themeSuccess')
             }
@@ -266,8 +267,8 @@ export class SettingsScene extends Scene {
             this.volumeUp.y,
             '- Volume',
             {
-                fontSize: `${Math.round(25 * getScale(this))}px`,
-                fontFamily: 'KenneyFutureNarrow',
+                fontSize: getTextSize(this, 25, 15),
+                fontFamily: UI_FONT,
                 align: 'center',
                 color: this.colors.get('themeError')
             }
@@ -299,8 +300,8 @@ export class SettingsScene extends Scene {
         const settingsDivider = this.add.rectangle(0, this.volumeUp.y+30, gameWidth,5,0xffffff);
 
         this.gameDataReset = this.add.text(settingsDivider.x+40, settingsDivider.y+30, 'Reset Game', {
-            fontSize: `${Math.round(25 * getScale(this))}px`,
-            fontFamily: 'KenneyFutureNarrow',
+            fontSize: getTextSize(this, 25, 15),
+            fontFamily: UI_FONT,
             align: 'center',
             color: this.colors.get('themeError')
         })

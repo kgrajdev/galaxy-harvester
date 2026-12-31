@@ -1,3 +1,4 @@
+import { UI_FONT, getTextSize } from "../utils/typography";
 import {Scene} from "phaser";
 import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
@@ -39,8 +40,10 @@ export class MainMenuScene extends Scene {
 
         createMainMenuBackground(this, gameWidth, gameHeight);
 
+        const menuItemSpacing = Math.max(30, 66 * getScale(this));
+
         // ==== START
-        this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.startButton = this.add.text(gameWidth/2, gameHeight/2, 'Start New Game', {fontFamily: UI_FONT, fontStyle: 'bold', align: 'center', fontSize: getTextSize(this, 40, 18), color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setInteractive({useHandCursor: false})
             .setDepth(1000);
@@ -67,7 +70,7 @@ export class MainMenuScene extends Scene {
                 })
             });
 
-        this.resumeButton = this.add.text(gameWidth/2, this.startButton.y+66*getScale(this), 'Resume Game', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.resumeButton = this.add.text(gameWidth/2, this.startButton.y + menuItemSpacing, 'Resume Game', {fontFamily: UI_FONT, fontStyle: 'bold', align: 'center', fontSize: getTextSize(this, 40, 18), color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setDepth(1000)
             .setInteractive({useHandCursor: false})
@@ -97,7 +100,7 @@ export class MainMenuScene extends Scene {
         }
 
         // ==== Achievements
-        this.achievementsButton = this.add.text(gameWidth/2, this.resumeButton.y+66*getScale(this), 'Achievements', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.achievementsButton = this.add.text(gameWidth/2, this.resumeButton.y + menuItemSpacing, 'Achievements', {fontFamily: UI_FONT, fontStyle: 'bold', align: 'center', fontSize: getTextSize(this, 40, 18), color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setInteractive({useHandCursor: false})
             .setDepth(1000);
@@ -119,7 +122,7 @@ export class MainMenuScene extends Scene {
             });
 
         // ==== SETTINGS
-        this.settingsButton = this.add.text(gameWidth/2, this.achievementsButton.y+66*getScale(this), 'Settings', {fontFamily: 'KenneyFutureNarrow', align: 'center', fontSize: `${Math.round(40 * getScale(this))}px`, color: this.colors.get('themeLight')})
+        this.settingsButton = this.add.text(gameWidth/2, this.achievementsButton.y + menuItemSpacing, 'Settings', {fontFamily: UI_FONT, fontStyle: 'bold', align: 'center', fontSize: getTextSize(this, 40, 18), color: this.colors.get('themeLight')})
             .setOrigin(0.5)
             .setInteractive({useHandCursor: false})
             .setDepth(1000);

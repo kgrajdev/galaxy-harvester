@@ -1,6 +1,7 @@
 import {Scene} from "phaser";
 import {fadeOutScene} from "../utils/scene-switcher";
 import SaveSystem from "../systems/SaveSystem";
+import { UI_FONT_NAME } from "../utils/typography";
 
 export class BootScene extends Scene {
 
@@ -33,8 +34,9 @@ export class BootScene extends Scene {
         });
 
         // preload font
-        this.load.font('KenneySpace', 'assets/font/Kenney_Space.ttf');
-        this.load.font('KenneyFutureNarrow', 'assets/font/Kenney_Future_Narrow.ttf');
+        this.load.font(UI_FONT_NAME, 'assets/font/AtkinsonHyperlegibleNext.woff2', 'woff2', {
+            weight: '200 800'
+        });
 
         // preload audio
         this.load.audio('selectSound', 'assets/audio/toggle_001.ogg');

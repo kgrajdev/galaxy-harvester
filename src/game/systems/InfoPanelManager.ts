@@ -1,7 +1,7 @@
+import { UI_FONT, getTextSize } from "../utils/typography";
 import Planet from "../models/Planet";
 import ColorScheme from "../utils/color-theme";
 import CursorManager from "./CursorManager";
-import { getScale } from "../utils/scale";
 import { RESOURCE_TYPES } from "../utils/constants";
 
 export default class InfoPanelManager {
@@ -36,12 +36,12 @@ export default class InfoPanelManager {
             .setInteractive();
 
         // === Close button
-        const infoPanelCloseBtn = this.scene.add.text(width - 100, 50, 'Close', {
-            fontFamily: 'KenneyFutureNarrow',
-            fontSize: `${Math.round(30 * getScale(this.scene))}px`,
+        const infoPanelCloseBtn = this.scene.add.text(width - 24, 50, 'Close', {
+            fontFamily: UI_FONT,
+            fontSize: getTextSize(this.scene, 30, 16),
             color: this.colors.get('themeLight')
         })
-            .setOrigin(0.5)
+            .setOrigin(1, 0.5)
             .setInteractive({useHandCursor: false})
             .setDepth(1002);
 
@@ -49,8 +49,8 @@ export default class InfoPanelManager {
 
         // === Planet name
         const infoPanelPlanetName = this.scene.add.text(width / 2, 50, planet.name, {
-            fontFamily: 'KenneyFutureNarrow',
-            fontSize: `${Math.round(30 * getScale(this.scene))}px`,
+            fontFamily: UI_FONT,
+            fontSize: getTextSize(this.scene, 30, 16),
             color: this.colors.get('themeLight'),
             padding: { x: 8, y: 4 },
         })
@@ -61,16 +61,16 @@ export default class InfoPanelManager {
         // 🌍 RESOURCES SECTION
         // =============================
 
-        const startY = 120;
-        const lineHeight = 35;
+        const startY = Math.min(120, height * 0.25);
+        const lineHeight = Phaser.Math.Clamp(height * 0.075, 22, 35);
 
         const header = this.scene.add.text(
             40,
             startY,
             'Resources',
             {
-                fontFamily: 'KenneyFutureNarrow',
-                fontSize: `${Math.round(24 * getScale(this.scene))}px`,
+                fontFamily: UI_FONT,
+                fontSize: getTextSize(this.scene, 24, 15),
                 color: this.colors.get('themePrimaryLight')
             }
         ).setOrigin(0);
@@ -89,7 +89,7 @@ export default class InfoPanelManager {
         resources.forEach((resource: { name: string | string[]; value: any; }, index: number) => {
             if (!resource) return;
 
-            const y = startY + 40 + (index * lineHeight);
+            const y = startY + 32 + (index * lineHeight);
 
             // === Name
             const nameText = this.scene.add.text(
@@ -97,23 +97,23 @@ export default class InfoPanelManager {
                 y,
                 resource.name,
                 {
-                    fontFamily: 'KenneyFutureNarrow',
-                    fontSize: `${Math.round(20 * getScale(this.scene))}px`,
+                    fontFamily: UI_FONT,
+                    fontSize: getTextSize(this.scene, 20),
                     color: this.colors.get('themeLight')
                 }
             ).setOrigin(0);
 
             // === Value
             const valueText = this.scene.add.text(
-                350,
+                width - 24,
                 y,
                 `Value: $${resource.value}`,
                 {
-                    fontFamily: 'KenneyFutureNarrow',
-                    fontSize: `${Math.round(20 * getScale(this.scene))}px`,
+                    fontFamily: UI_FONT,
+                    fontSize: getTextSize(this.scene, 20),
                     color: this.colors.get('themeLight')
                 }
-            ).setOrigin(0);
+            ).setOrigin(1, 0);
 
             // // === Highlight best resource
             // if (index === 0) {
