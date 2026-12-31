@@ -1,329 +1,119 @@
-import { UI_FONT, getTextSize } from "../utils/typography";
-import {Scene} from "phaser";
-import {fadeInScene} from "../utils/scene-switcher";
-import SoundManager from "../utils/sound-manager";
-import ColorScheme from "../utils/color-theme";
-import {openScene} from "../utils/helpers";
+import { Scene } from "phaser";
 import GameState from "../models/GameState";
-import {getScale} from "../utils/scale";
-import CursorManager from "../systems/CursorManager";
+import MenuPanel from "../systems/MenuPanel";
 import SaveSystem from "../systems/SaveSystem";
+import ColorScheme from "../utils/color-theme";
+import { openScene } from "../utils/helpers";
+import { fadeInScene } from "../utils/scene-switcher";
+import SoundManager from "../utils/sound-manager";
+
+const AUDIO_HEIGHT = 237;
+const SAVE_HEIGHT = 154;
+const GAP = 12;
 
 export class SettingsScene extends Scene {
-    soundManager!: SoundManager;
-    state!: GameState;
-    colors = new ColorScheme();
-    cursorManager: CursorManager;
-    backButton!: Phaser.GameObjects.Text;
-    musicLabel!: Phaser.GameObjects.Text;
-    musicToggle!: Phaser.GameObjects.Text;
-    sfxLabel!: Phaser.GameObjects.Text;
-    sfxToggle!: Phaser.GameObjects.Text;
-    volumeLabel!: Phaser.GameObjects.Text;
-    volumeValue!: Phaser.GameObjects.Text;
-    volumeBarBg!: Phaser.GameObjects.Graphics;
-    volumeBarFill!: Phaser.GameObjects.Graphics;
-    volumeUp!: Phaser.GameObjects.Text;
-    volumeDown!: Phaser.GameObjects.Text;
-    gameDataReset!: Phaser.GameObjects.Text;
+    private readonly colors = new ColorScheme();
 
     constructor() {
         super('SettingsScene');
     }
 
-    create(): void {
-        const {gameWidth, gameHeight} = fadeInScene(this);
-        const saveSystem = new SaveSystem();
-        this.cursorManager = new CursorManager(this);
-        this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
+    create() {
+        fadeInScene(this);
+        const state: GameState = this.registry.get('gameState');
+        const sound = SoundManager.getInstance(this, state);
+        sound.playBackgroundMusic();
 
-        const verticalItemSpacing = Math.max(24, 30 * getScale(this));
-        this.state = this.registry.get('gameState');
-        this.soundManager = SoundManager.getInstance(this, this.state);
-        this.soundManager.playBackgroundMusic();
-
-        // ===== MENU BUTTON
-        this.backButton = this.add.text(gameWidth - gameWidth + 25, gameHeight - gameHeight + 25, 'Back', {
-            fontFamily: UI_FONT,
-            align: 'center',
-            fontSize: getTextSize(this, 25, 15),
-            color: this.colors.get('themeLight')
-        })
-            .setOrigin(0, 0.5)
-            .setInteractive({useHandCursor: false});
-        this.cursorManager.bindInteractive(this.backButton);
-        this.backButton.on('pointerdown', () => {
-            this.soundManager.playClickBackSound();
+        let leaving = false;
+        const exit = () => {
+            if (leaving) return;
+            leaving = true;
             openScene('MainMenuScene', this);
-        }).on('pointerover', () => {
-            this.backButton.setStyle({
-                color: this.colors.get('themePrimaryLight')
-            });
-        }).on('pointerout', () => {
-            this.backButton.setStyle({
-                color: this.colors.get('themeLight')
-            });
+        };
+        const panel = new MenuPanel(this, 'Settings', () => {
+            if (leaving) return;
+            sound.playClickBackSound();
+            exit();
         });
 
-        // ===== MUSIC TOGGLE
-        this.musicLabel = this.add.text(gameWidth - gameWidth + 20, this.backButton.y + 55, 'Music:', {
-            fontFamily: UI_FONT,
-            align: 'center',
-            fontSize: getTextSize(this, 25, 15),
-            color: this.colors.get('themeLight')
-        })
-            .setOrigin(0, 0.5)
-            .setDepth(2);
-        this.musicToggle = this.add.text(this.musicLabel.x + this.musicLabel.width + 25, this.musicLabel.y,
-            this.state.gameSettings.isBgMusicOn ? 'ON' : 'OFF',
-            {
-                fontSize: getTextSize(this, 25, 15),
-                fontFamily: UI_FONT, align: 'center',
-                color: this.colors.get(
-                    this.state.gameSettings.isBgMusicOn ? 'themeSuccess' : 'themeError'
-                )
-            }
-        )
-            .setOrigin(0, 0.5)
-            .setDepth(2)
-            .setInteractive({useHandCursor: false});
-        this.cursorManager.bindInteractive(this.musicToggle);
-        this.musicToggle
-            .on('pointerdown', () => {
-                this.soundManager.playClickSound();
-                const newValue = !this.state.gameSettings.isBgMusicOn;
-                this.soundManager.setMusicEnabled(newValue);
-                this.musicToggle.setText(newValue ? 'ON' : 'OFF');
-                this.musicToggle.setStyle({
-                    color: this.colors.get(newValue ? 'themeSuccess' : 'themeError')
-                });
-            })
-            .on('pointerover', () => {
-                this.musicToggle.setStyle({
-                    color: this.colors.get('themeLight')
-                });
-            })
-            .on('pointerout', () => {
-                this.musicToggle.setStyle({
-                    color: this.colors.get(
-                        this.state.gameSettings.isBgMusicOn ? 'themeSuccess' : 'themeError'
-                    )
-                });
+        const stacked = panel.contentWidth < 620;
+        const audioWidth = stacked ? panel.contentWidth : Math.floor((panel.contentWidth - GAP) * 0.57);
+        const saveWidth = stacked ? panel.contentWidth : panel.contentWidth - GAP - audioWidth;
+        this.createAudioControls(panel, state, sound, audioWidth);
+        this.createSaveControls(panel, stacked ? 0 : audioWidth + GAP, stacked ? AUDIO_HEIGHT + GAP : 0, saveWidth, () => {
+            if (leaving) return;
+            sound.playClickSound();
+            new SaveSystem().hardReset();
+            exit();
+        });
+        panel.setContentHeight((stacked ? AUDIO_HEIGHT + GAP + SAVE_HEIGHT : AUDIO_HEIGHT) + 1);
+    }
+
+    private createAudioControls(panel: MenuPanel, state: GameState, sound: SoundManager, width: number) {
+        const card = panel.card(panel.content, 0, 0, width, AUDIO_HEIGHT);
+        panel.text(card, 14, 12, 'Audio', { fontSize: '18px', fontStyle: 'bold' });
+        const settings = state.gameSettings;
+
+        const toggles = [
+            { label: 'Music', enabled: () => settings.isBgMusicOn, change: (on: boolean) => sound.setMusicEnabled(on) },
+            { label: 'Sound effects', enabled: () => settings.isSoundEffectsOn, change: (on: boolean) => sound.setSoundEffectsEnabled(on) }
+        ];
+
+        for (const [index, toggle] of toggles.entries()) {
+            const y = 41 + index * 49;
+            panel.text(card, 14, y + 22, toggle.label).setOrigin(0, 0.5);
+            const control = panel.button(card, width - 82, y, 68, toggle.enabled() ? 'On' : 'Off', () => {
+                sound.playClickSound();
+                toggle.change(!toggle.enabled());
+                control.label.setText(toggle.enabled() ? 'On' : 'Off');
             });
+        }
 
-        // ===== SFX TOGGLE
-        this.sfxLabel = this.add.text(this.musicLabel.x, this.musicLabel.y + verticalItemSpacing, 'SFX:', {
-            fontFamily: UI_FONT,
-            align: 'center',
-            fontSize: getTextSize(this, 25, 15),
-            color: this.colors.get('themeLight')
-        })
-            .setOrigin(0, 0.5)
-            .setDepth(2);
-        this.sfxToggle = this.add.text(this.sfxLabel.x + this.sfxLabel.width + 25, this.sfxLabel.y,
-            this.state.gameSettings.isSoundEffectsOn ? 'ON' : 'OFF',
-            {
-                fontSize: getTextSize(this, 25, 15),
-                fontFamily: UI_FONT, align: 'center',
-                color: this.colors.get(
-                    this.state.gameSettings.isSoundEffectsOn ? 'themeSuccess' : 'themeError'
-                )
-            }
-        )
-            .setOrigin(0, 0.5)
-            .setDepth(2)
-            .setInteractive({useHandCursor: false});
-        this.cursorManager.bindInteractive(this.sfxToggle);
-        this.sfxToggle
-            .on('pointerdown', () => {
-                this.soundManager.playClickSound();
-                const newValue = !this.state.gameSettings.isSoundEffectsOn;
-                this.soundManager.setSoundEffectsEnabled(newValue);
-                this.sfxToggle.setText(newValue ? 'ON' : 'OFF');
-                this.sfxToggle.setStyle({
-                    color: this.colors.get(newValue ? 'themeSuccess' : 'themeError')
-                });
-            })
-            .on('pointerover', () => {
-                this.sfxToggle.setStyle({
-                    color: this.colors.get('themeLight')
-                });
-            })
-            .on('pointerout', () => {
-                this.sfxToggle.setStyle({
-                    color: this.colors.get(
-                        this.state.gameSettings.isSoundEffectsOn ? 'themeSuccess' : 'themeError'
-                    )
-                });
-            });
-        // VOLUME CONTROL
-        // ===== VOLUME LABEL
-        this.volumeLabel = this.add.text(
-            this.sfxLabel.x,
-            this.sfxLabel.y + verticalItemSpacing,
-            'Volume:',
-            {
-                fontFamily: UI_FONT,
-                align: 'center',
-                fontSize: getTextSize(this, 25, 15),
-                color: this.colors.get('themeLight')
-            })
-            .setOrigin(0, 0.5)
-            .setDepth(2);
+        panel.text(card, 14, 147, 'Music volume').setOrigin(0, 0.5);
+        const volumeLabel = panel.text(card, width - 14, 147, '').setOrigin(1, 0.5);
+        const trackWidth = width - 134;
+        const track = this.add.rectangle(67, 199, trackWidth, 8, this.colors.getHex('themeTertiaryDark')).setOrigin(0, 0.5);
+        const fill = this.add.rectangle(67, 199, trackWidth, 8, this.colors.getHex('themePrimaryLight')).setOrigin(0, 0.5);
+        card.add([track, fill]);
 
-        // ===== CURRENT VOLUME
-        let currentVolume = this.state.gameSettings.bgMusicVolume;
-
-        this.volumeValue = this.add.text(
-            this.volumeLabel.x + this.volumeLabel.width + 25,
-            this.volumeLabel.y,
-            `${Math.round(currentVolume * 100)}%`,
-            {
-                fontSize: getTextSize(this, 25, 15),
-                fontFamily: UI_FONT, align: 'center',
-                color: this.colors.get('themeLight')
-            }
-        )
-            .setOrigin(0, 0.5)
-            .setDepth(2);
-
-        // ===== BAR SETUP
-        const barWidth = 444 * getScale(this);
-        const barHeight = 20 * getScale(this);
-
-        const barX = this.volumeLabel.x;
-        const barY = this.volumeLabel.y + verticalItemSpacing;
-
-        // background
-        this.volumeBarBg = this.add.graphics().setDepth(2);
-        this.volumeBarBg.fillStyle(this.colors.getHex('themeDark'), 1);
-        this.volumeBarBg.fillRect(barX, barY, barWidth, barHeight);
-
-        // fill
-        this.volumeBarFill = this.add.graphics().setDepth(2);
-
-        const drawVolumeBar = (volume: number) => {
-            const fillWidth = barWidth * volume;
-
-            this.volumeBarFill.clear();
-            this.volumeBarFill.fillStyle(this.colors.getHex('themeLight'), 1);
-            this.volumeBarFill.fillRect(
-                barX + 2,
-                barY + 2,
-                Math.max(0, fillWidth - 4),
-                barHeight - 4
-            );
+        const updateVolume = () => {
+            const volume = sound.getMusicVolume();
+            volumeLabel.setText(`${Math.round(volume * 100)}%`);
+            fill.displayWidth = trackWidth * volume;
+        };
+        const adjustVolume = (amount: number) => {
+            sound.playClickSound();
+            sound.setMusicVolume(Math.round((sound.getMusicVolume() + amount) * 100) / 100);
+            updateVolume();
         };
 
-        drawVolumeBar(currentVolume);
+        panel.button(card, 14, 177, 44, '−', () => adjustVolume(-0.1));
+        panel.button(card, width - 58, 177, 44, '+', () => adjustVolume(0.1));
+        updateVolume();
+    }
 
-        // ===== UPDATE FUNCTION
-        const updateVolumeUI = () => {
-            this.soundManager.setMusicVolume(currentVolume);
+    private createSaveControls(panel: MenuPanel, x: number, y: number, width: number, reset: () => void) {
+        const card = panel.card(panel.content, x, y, width, SAVE_HEIGHT);
+        panel.text(card, 14, 12, 'Saved game', { fontSize: '18px', fontStyle: 'bold' });
+        const description = panel.text(card, 14, 43, 'Delete your current save and return to the main menu.', {
+            fontSize: '15px',
+            color: this.colors.get('themeTertiaryLight'),
+            wordWrap: { width: width - 28 }
+        });
 
-            this.volumeValue.setText(`${Math.round(currentVolume * 100)}%`);
-            drawVolumeBar(currentVolume);
-        };
+        const request = panel.button(card, 14, 96, 112, 'Reset game', () => showConfirmation(true), 'themeSecondaryLight');
+        const cancel = panel.button(card, 14, 96, 80, 'Cancel', () => showConfirmation(false));
+        const confirm = panel.button(card, 104, 96, 126, 'Confirm reset', reset, 'themeSecondaryLight');
 
-        // ===== + BUTTON
-        this.volumeUp = this.add.text(
-            barX,
-            barY + barHeight + Math.max(14, 15 * getScale(this)),
-            '+ Volume',
-            {
-                fontSize: getTextSize(this, 25, 15),
-                fontFamily: UI_FONT,
-                align: 'center',
-                color: this.colors.get('themeSuccess')
-            }
-        )
-            .setOrigin(0, 0.5)
-            .setDepth(2)
-            .setInteractive({useHandCursor: false});
-        this.cursorManager.bindInteractive(this.volumeUp);
-        this.volumeUp
-            .on('pointerdown', () => {
-                this.soundManager.playClickSound();
+        function showConfirmation(visible: boolean) {
+            description.setText(visible
+                ? 'Reset your game? Your saved progress will be deleted.'
+                : 'Delete your current save and return to the main menu.');
+            request.button.setVisible(!visible);
+            cancel.button.setVisible(visible);
+            confirm.button.setVisible(visible);
+        }
 
-                if (currentVolume < 1) {
-                    currentVolume = Math.min(1, currentVolume + 0.1);
-                    updateVolumeUI();
-                }
-            })
-            .on('pointerover', () => {
-                this.volumeUp.setStyle({
-                    color: this.colors.get('themeLight')
-                });
-            })
-            .on('pointerout', () => {
-                this.volumeUp.setStyle({
-                    color: this.colors.get('themeSuccess')
-                });
-            });
-
-        // ===== - BUTTON
-        this.volumeDown = this.add.text(
-            this.volumeUp.x + this.volumeUp.width + 30,
-            this.volumeUp.y,
-            '- Volume',
-            {
-                fontSize: getTextSize(this, 25, 15),
-                fontFamily: UI_FONT,
-                align: 'center',
-                color: this.colors.get('themeError')
-            }
-        )
-            .setOrigin(0, 0.5)
-            .setDepth(2)
-            .setInteractive({useHandCursor: false});
-        this.cursorManager.bindInteractive(this.volumeDown);
-        this.volumeDown
-            .on('pointerdown', () => {
-                this.soundManager.playClickSound();
-
-                if (currentVolume > 0) {
-                    currentVolume = Math.max(0, currentVolume - 0.1);
-                    updateVolumeUI();
-                }
-            })
-            .on('pointerover', () => {
-                this.volumeDown.setStyle({
-                    color: this.colors.get('themeLight')
-                });
-            })
-            .on('pointerout', () => {
-                this.volumeDown.setStyle({
-                    color: this.colors.get('themeError')
-                });
-            });
-
-        const settingsDivider = this.add.rectangle(0, this.volumeUp.y+30, gameWidth,5,0xffffff);
-
-        this.gameDataReset = this.add.text(settingsDivider.x+40, settingsDivider.y+30, 'Reset Game', {
-            fontSize: getTextSize(this, 25, 15),
-            fontFamily: UI_FONT,
-            align: 'center',
-            color: this.colors.get('themeError')
-        })
-            .setOrigin(0, 0.5)
-            .setDepth(2)
-            .setInteractive({useHandCursor: false});
-        this.cursorManager.bindInteractive(this.gameDataReset);
-        this.gameDataReset
-            .on('pointerdown', () => {
-                this.soundManager.playClickSound();
-                saveSystem.hardReset();
-                openScene('MainMenuScene', this);
-            })
-            .on('pointerover', () => {
-                this.gameDataReset.setStyle({
-                    color: this.colors.get('themeErrorLight')
-                });
-            })
-            .on('pointerout', () => {
-                this.gameDataReset.setStyle({
-                    color: this.colors.get('themeError')
-                });
-            });
+        showConfirmation(false);
     }
 }
