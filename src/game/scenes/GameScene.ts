@@ -13,6 +13,7 @@ import {createCometField, createStarfield, formatShipLabel, openScene} from "../
 import StationPlacementSystem from "../systems/StationPlacementSystem";
 import ShipManager from "../systems/ShipManager";
 import ShipRenderer from "../systems/ShipRenderer";
+import GoldenMeteor from "../systems/GoldenMeteor";
 import {Ship} from "../models/Ship";
 import Planet from "../models/Planet";
 import {showDebugSafeZone} from "../utils/debug";
@@ -31,6 +32,7 @@ export class GameScene extends Scene {
     menuButton!: Phaser.GameObjects.Text;
     moneyText!: Phaser.GameObjects.Text;
     private cashRateText!: Phaser.GameObjects.Text;
+    private goldenMeteor!: GoldenMeteor;
     shipDetailText!: Phaser.GameObjects.Text;
     fleetButton: Phaser.GameObjects.Text;
     stationPlacement!: StationPlacementSystem;
@@ -102,6 +104,9 @@ export class GameScene extends Scene {
 
         // ===== SYSTEMS =====
         this.shipRenderer = new ShipRenderer(this);
+        this.goldenMeteor = new GoldenMeteor(
+            this, this.scene.get('UIScene'), this.cursorManager, amount => this.collectGoldGift(amount)
+        );
         this.planetParking.clear();
         this.shipManager = new ShipManager(
             this.game,
@@ -198,16 +203,31 @@ export class GameScene extends Scene {
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
         this.events.on('stationPlaced', this.onStationPlaced, this);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.goldenMeteor.destroy();
             this.game.events.off('moneyChanged', this.updateMoneyUI, this);
             this.events.off('stationPlaced', this.onStationPlaced, this);
         });
         this.refreshCashRate();
+        if (this.state.station) this.goldenMeteor.start();
     }
 
     private onStationPlaced() {
         this.shipManager.spawnStarterShip();
         this.renderShips();
         this.refreshCashRate();
+        this.goldenMeteor.start();
+    }
+
+    private collectGoldGift(amount: number) {
+        this.soundManager.playGoldMeteorSound();
+        this.state.money += amount;
+        this.state.goldGiftsCollected++;
+        this.saveSystem.save(this.state);
+        this.game.events.emit('notify', {
+            title: 'Gift of Gold',
+            message: `Collected $${amount.toLocaleString('en-GB')}`
+        });
+        this.game.events.emit('moneyChanged', { earned: amount, balance: this.state.money });
     }
 
     private refreshCashRate() {
