@@ -8,6 +8,6 @@ export default class Planet {
     baseIndex: number = 0;
     noiseIndex: number = 0;
     lightIndex: number = 0;
-    resources: any;
+    resources: { id: string; name: string; value: number }[] = [];
     owned: boolean = false;
 }

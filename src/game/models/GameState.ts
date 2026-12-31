@@ -1,4 +1,5 @@
-import Planet from "./Planet";
+import type Planet from "./Planet";
+import type { Ship } from "./Ship";
 
 type GameSettings = {
     bgMusicVolume: number;
@@ -15,14 +16,14 @@ export default class GameState {
     money: number = 0;
 
     planets: Planet[] = [];
-    ships: any[] = [];
+    ships: Ship[] = [];
     station: Station | null = null;
     gameSettings: GameSettings = {
         bgMusicVolume: 0.5,
         isBgMusicOn: true,
         isSoundEffectsOn: true,
     };
-    achievements: string[];
+    achievements: string[] = [];
 }
 export type AchievementDefinition = {
     id: string;

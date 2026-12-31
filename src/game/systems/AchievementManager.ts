@@ -1,48 +1,44 @@
-import GameState, {AchievementDefinition} from "../models/GameState";
-import {ACHIEVEMENTS} from "../utils/constants";
+import type GameState from "../models/GameState";
+import { ACHIEVEMENTS } from "../utils/achievements";
+import SaveSystem from "./SaveSystem";
+
+const CHECK_EVENTS = [
+    'playfieldReady',
+    'moneyChanged',
+    'shipReturned',
+    'shipPurchased',
+    'upgradePurchased',
+    'autopilotPurchased',
+    'shipScrapped'
+];
 
 export class AchievementManager {
-    private game: Phaser.Game;
-    private state: GameState;
-
-    constructor(game: Phaser.Game, state: GameState) {
-        this.game = game;
-        this.state = state;
-
-        this.registerEvents();
+    constructor(private game: Phaser.Game, private saveSystem = new SaveSystem()) {
+        for (const event of CHECK_EVENTS) this.game.events.on(event, this.check, this);
     }
 
-    private checkHandler = this.check.bind(this);
-
-    private registerEvents() {
-        this.game.events.on('moneyChanged', this.checkHandler);
-        this.game.events.on('shipPurchased', this.checkHandler);
-        this.game.events.on('shipReturned', this.checkHandler);
-        this.game.events.on('upgradePurchased', this.checkHandler);
-        this.game.events.on('autopilotPurchased', this.checkHandler);
-        this.game.events.on('shipScrapped', this.checkHandler);
+    destroy() {
+        for (const event of CHECK_EVENTS) this.game.events.off(event, this.check, this);
     }
 
-    check() {
-        this.checkAchievements();
-    }
+    private check() {
+        const state: GameState | null = this.game.registry.get('gameState');
+        if (!state) return;
 
-    private checkAchievements() {
-        ACHIEVEMENTS.forEach(a => {
-            if (!this.state.achievements.includes(a.id) && a.condition(this.state)) {
-                this.unlock(a);
-            }
-        });
-    }
+        const unlocked = ACHIEVEMENTS.filter(achievement =>
+            !state.achievements.includes(achievement.id) && achievement.condition(state)
+        );
+        if (!unlocked.length) return;
 
-    private unlock(a: AchievementDefinition) {
-        this.state.achievements.push(a.id);
+        state.achievements.push(...unlocked.map(achievement => achievement.id));
+        this.saveSystem.save(state);
 
-        this.game.events.emit('notify', {
-            title: 'Achievement Unlocked!',
-            message: a.title
-        });
-
-        this.game.events.emit('achievementUnlocked', a);
+        for (const achievement of unlocked) {
+            this.game.events.emit('notify', {
+                title: 'Achievement Unlocked!',
+                message: achievement.title
+            });
+            this.game.events.emit('achievementUnlocked', achievement);
+        }
     }
 }
