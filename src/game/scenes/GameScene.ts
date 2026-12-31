@@ -20,7 +20,7 @@ import InfoPanelManager from "../systems/InfoPanelManager";
 import formatMoneyNumber from "../utils/format-money-number";
 import CursorManager from "../systems/CursorManager";
 import {fitStationToPlayfield, getDockLayout} from "../utils/playfield-layout";
-import {AchievementManager} from "../systems/AchievementManager";
+import { getAutopilotCashPerMinute } from "../utils/harvest-economy";
 
 export class GameScene extends Scene {
     soundManager!: SoundManager;
@@ -30,11 +30,11 @@ export class GameScene extends Scene {
     colors = new ColorScheme();
     menuButton!: Phaser.GameObjects.Text;
     moneyText!: Phaser.GameObjects.Text;
+    private cashRateText!: Phaser.GameObjects.Text;
     shipDetailText!: Phaser.GameObjects.Text;
     fleetButton: Phaser.GameObjects.Text;
     stationPlacement!: StationPlacementSystem;
     infoPanelManager!: InfoPanelManager;
-    achievementManager!: AchievementManager;
     shipManager!: ShipManager;
     shipRenderer!: ShipRenderer;
     stationGlow?: Phaser.FX.Glow;
@@ -48,10 +48,8 @@ export class GameScene extends Scene {
         const { gameWidth, gameHeight } = fadeInScene(this);
         this.input.setTopOnly(true);
         this.state = this.registry.get('gameState');
-        this.achievementManager = new AchievementManager(this.game, this.state);
         this.cursorManager = new CursorManager(this);
         this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
-        // this.notificationManager = new NotificationManager(this);
 
         // ===== SETUP SOUND =====
         this.soundManager = SoundManager.getInstance(this, this.state);
@@ -127,6 +125,17 @@ export class GameScene extends Scene {
             this
         );
 
+        this.shipDetailText = this.add.text(0, 0, '', {
+            fontFamily: UI_FONT,
+            color: '#ffffff',
+            backgroundColor: '#000000',
+            padding: { left: 10, right: 10, top: 15, bottom: 15 },
+            fontSize: getTextSize(this, 15, 13)
+        })
+            .setOrigin(0, 0.5)
+            .setVisible(false)
+            .setDepth(1000);
+
         // ===== INITIALISE SHIPS (if station exists) =====
         if (this.state.station) {
             this.shipManager.spawnStarterShip();
@@ -138,12 +147,6 @@ export class GameScene extends Scene {
             }
         }
         this.shipManager.initializeShips(this.time.now);
-
-        // ===== LISTEN FOR NEW STATION =====
-        this.events.on('stationPlaced', () => {
-            this.shipManager.spawnStarterShip();
-            this.renderShips();
-        });
 
         this.moneyText = this.add.text(gameWidth/2, 25, '', {
             fontFamily: UI_FONT,
@@ -157,6 +160,14 @@ export class GameScene extends Scene {
             earned: 0,
             balance: this.state.money
         });
+
+        this.cashRateText = this.add.text(gameWidth / 2, this.moneyText.getBottomCenter().y + 2, '', {
+            fontFamily: UI_FONT,
+            fontSize: getTextSize(this, 17, 12),
+            color: this.colors.get('themeTertiaryLight')
+        })
+            .setOrigin(0.5, 0)
+            .setDepth(1000);
 
         this.fleetButton = this.add.text(this.menuButton.x, this.menuButton.y + Math.min(50, gameHeight * 0.075), 'Fleet', {
             fontFamily: UI_FONT,
@@ -184,25 +195,30 @@ export class GameScene extends Scene {
                 });
             });
 
-        // === event listen
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
-
-        this.shipDetailText = this.add.text(0, 0, '', {
-            fontFamily: UI_FONT,
-            color: '#ffffff',
-            backgroundColor: '#000000',
-            padding: { left: 10, right: 10, top: 15, bottom: 15 },
-            fontSize: getTextSize(this, 15, 13)
-        })
-            .setOrigin(0, 0.5)
-            .setVisible(false)
-            .setDepth(1000);
-
-        this.game.events.on('achievementUnlocked', () => {
-            this.soundManager.playAchievementUnlockedSound();
+        this.events.on('stationPlaced', this.onStationPlaced, this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.game.events.off('moneyChanged', this.updateMoneyUI, this);
+            this.events.off('stationPlaced', this.onStationPlaced, this);
         });
+        this.refreshCashRate();
     }
 
+    private onStationPlaced() {
+        this.shipManager.spawnStarterShip();
+        this.renderShips();
+        this.refreshCashRate();
+    }
+
+    private refreshCashRate() {
+        const hasAutopilot = this.state.ships.some(ship => ship.autoPilot);
+        this.cashRateText.setVisible(hasAutopilot);
+        if (hasAutopilot) {
+            const rate = Math.floor(getAutopilotCashPerMinute(this.state));
+            this.cashRateText.setText(`~$${rate.toLocaleString('en-GB')}/min`);
+        }
+        this.game.events.emit('playfieldReady');
+    }
 
     updateMoneyUI(data: { earned: number; balance: number }) {
         if (!this.moneyText || !this.moneyText.scene) return;

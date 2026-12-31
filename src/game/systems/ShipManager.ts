@@ -1,14 +1,16 @@
 import { Ship } from "../models/Ship";
-import GameState from "../models/GameState";
+import GameState, { Station } from "../models/GameState";
+import type Planet from "../models/Planet";
 import SaveSystem from "./SaveSystem";
-import {AUTOPILOT_COST, RESOURCE_TYPES, SHIP_TYPES, UPGRADE_TIERS} from "../utils/constants";
+import {AUTOPILOT_COST, SHIP_TYPES, UPGRADE_TIERS} from "../utils/constants";
+import { getHarvestTime, getResourceValue, getTravelTime } from "../utils/harvest-economy";
 
 export default class ShipManager {
     constructor(
         private game: Phaser.Game,
         private state: GameState,
-        private getPlanetById: (id: string) => any,
-        private getStation: () => any,
+        private getPlanetById: (id: string) => Planet | undefined,
+        private getStation: () => Station | null,
         private onStateChange: (ship: Ship) => void,
         private saveSystem = new SaveSystem()
     ) {}
@@ -61,23 +63,17 @@ export default class ShipManager {
         });
     }
 
-    sendShip(ship: Ship, planet: any, time: number) {
+    sendShip(ship: Ship, planet: Planet, time: number) {
         if (ship.state === 'traveling') return;
 
         const station = this.getStation();
         if (!station) return;
 
-
-        const distance = Phaser.Math.Distance.Between(
-            station.x, station.y,
-            planet.x, planet.y
-        );
-
         ship.state = 'traveling';
         ship.targetPlanetId = planet.id;
 
         ship.actionStart = time;
-        ship.actionDuration = distance / ship.speed;
+        ship.actionDuration = getTravelTime(station, planet, ship.speed);
         ship.progress = 0;
 
         this.onStateChange(ship);
@@ -111,11 +107,11 @@ export default class ShipManager {
 
         ship.state = 'harvesting';
 
-        const resource: any = Phaser.Utils.Array.GetRandom(planet.resources);
+        const resource = Phaser.Utils.Array.GetRandom(planet.resources);
         ship.resourceId = resource.id;
 
         ship.actionStart = time;
-        ship.actionDuration = ship.capacity / ship.harvestRate;
+        ship.actionDuration = getHarvestTime(ship);
         ship.progress = 0;
         ship.cargo = 0;
     }
@@ -125,15 +121,10 @@ export default class ShipManager {
         const station = this.getStation();
         if (!planet || !station) return;
 
-        const distance = Phaser.Math.Distance.Between(
-            planet.x, planet.y,
-            station.x, station.y
-        );
-
         ship.state = 'returning';
 
         ship.actionStart = time;
-        ship.actionDuration = distance / ship.speed;
+        ship.actionDuration = getTravelTime(planet, station, ship.speed);
         ship.progress = 0;
     }
 
@@ -150,10 +141,7 @@ export default class ShipManager {
     }
 
     private completeRun(ship: Ship) {
-        const resource = RESOURCE_TYPES.find(r => r.id === ship.resourceId);
-        const valueMultiplier = resource?.value ?? 1;
-
-        const earnings = ship.cargo * valueMultiplier;
+        const earnings = ship.cargo * getResourceValue(ship.resourceId);
 
         this.state.money += Number(earnings.toFixed(2));
 

@@ -77,18 +77,13 @@ export default class InfoPanelManager {
 
         // Map + sort resources by value
         const resources = planet.resources
-            .map((res: { id: any; }) => {
-                const id = res.id;
-                return RESOURCE_TYPES.find(r => r.id === id);
-            })
-            .filter(Boolean)
-            .sort((a: any, b: any) => b!.value - a!.value);
+            .map(resource => RESOURCE_TYPES.find(type => type.id === resource.id))
+            .filter(resource => resource !== undefined)
+            .sort((a, b) => b.value - a.value);
 
         const resourceTexts: Phaser.GameObjects.GameObject[] = [];
 
-        resources.forEach((resource: { name: string | string[]; value: any; }, index: number) => {
-            if (!resource) return;
-
+        resources.forEach((resource, index) => {
             const y = startY + 32 + (index * lineHeight);
 
             // === Name

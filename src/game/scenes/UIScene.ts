@@ -1,21 +1,28 @@
 import Phaser from 'phaser';
-import GameState from "../models/GameState";
+import type GameState from "../models/GameState";
+import { AchievementManager } from "../systems/AchievementManager";
 import NotificationManager from "../systems/NotificationManager";
+import SoundManager from "../utils/sound-manager";
 
 export default class UIScene extends Phaser.Scene {
-    notificationManager!: NotificationManager;
-    state!: GameState;
-
     constructor() {
         super('UIScene');
     }
 
     create() {
-        // Get shared state
-        this.state = this.registry.get('gameState');
+        const notifications = new NotificationManager(this);
+        const achievements = new AchievementManager(this.game);
+        this.game.events.on('achievementUnlocked', this.playAchievementSound, this);
 
-        // IMPORTANT: UI layer listens globally
-        this.notificationManager = new NotificationManager(this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            achievements.destroy();
+            notifications.destroy();
+            this.game.events.off('achievementUnlocked', this.playAchievementSound, this);
+        });
+    }
 
+    private playAchievementSound() {
+        const state: GameState = this.registry.get('gameState');
+        SoundManager.getInstance(this, state).playAchievementUnlockedSound();
     }
 }

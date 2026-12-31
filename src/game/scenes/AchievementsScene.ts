@@ -2,7 +2,7 @@ import { Scene } from "phaser";
 import GameState from "../models/GameState";
 import MenuPanel from "../systems/MenuPanel";
 import ColorScheme from "../utils/color-theme";
-import { ACHIEVEMENTS } from "../utils/constants";
+import { ACHIEVEMENTS } from "../utils/achievements";
 import { openScene } from "../utils/helpers";
 import { fadeInScene } from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
