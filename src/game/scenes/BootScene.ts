@@ -1,6 +1,7 @@
 import {Scene} from "phaser";
 import {fadeOutScene} from "../utils/scene-switcher";
 import SaveSystem from "../systems/SaveSystem";
+import { PLAY_SESSION_KEY, loadPlaySession } from "../utils/play-time";
 import { UI_FONT_NAME } from "../utils/typography";
 
 export class BootScene extends Scene {
@@ -92,6 +93,8 @@ export class BootScene extends Scene {
         const gameState = saveSystem.load();
         if (!saveSystem.isLocalStorageAvailable()) return;
         this.registry.set('gameState', gameState);
+        const session = loadPlaySession();
+        if (session) this.registry.set(PLAY_SESSION_KEY, session);
 
         this.scene.launch('UIScene');
         this.time.delayedCall(1000, this.loadMainMenuScene, [], this);

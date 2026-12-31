@@ -15,6 +15,9 @@ export type Station = {
 export default class GameState {
     money: number = 0;
     goldGiftsCollected = 0;
+    totalPlayedMs = 0;
+    lastPlayedDay: number | null = null;
+    playedDayStreak = 0;
 
     planets: Planet[] = [];
     ships: Ship[] = [];
@@ -30,5 +33,5 @@ export type AchievementDefinition = {
     id: string;
     title: string;
     description: string;
-    condition: (state: GameState) => boolean;
+    condition: (state: GameState, sessionPlayedMs: number) => boolean;
 };

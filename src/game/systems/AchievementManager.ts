@@ -1,9 +1,11 @@
 import type GameState from "../models/GameState";
 import { ACHIEVEMENTS } from "../utils/achievements";
+import { PLAY_SESSION_KEY, getSessionPlayedMs } from "../utils/play-time";
 import SaveSystem from "./SaveSystem";
 
 const CHECK_EVENTS = [
     'playfieldReady',
+    'playTimeUpdated',
     'moneyChanged',
     'shipReturned',
     'shipPurchased',
@@ -25,8 +27,9 @@ export class AchievementManager {
         const state: GameState | null = this.game.registry.get('gameState');
         if (!state) return;
 
+        const sessionPlayedMs = getSessionPlayedMs(state, this.game.registry.get(PLAY_SESSION_KEY));
         const unlocked = ACHIEVEMENTS.filter(achievement =>
-            !state.achievements.includes(achievement.id) && achievement.condition(state)
+            !state.achievements.includes(achievement.id) && achievement.condition(state, sessionPlayedMs)
         );
         if (!unlocked.length) return;
 
