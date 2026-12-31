@@ -74,6 +74,18 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
             state.ships.length === MAX_SHIPS &&
             state.ships.every(s => s.autoPilot)
     },
+    {
+        id: 'first_gift_of_gold',
+        title: 'Gift of Gold',
+        description: 'Discover Gift of Gold for the first time',
+        condition: state => state.goldGiftsCollected >= 1
+    },
+    {
+        id: 'five_gifts_of_gold',
+        title: 'Gold Collector',
+        description: 'Gain Gift of Gold five times',
+        condition: state => state.goldGiftsCollected >= 5
+    },
     ...AUTOPILOT_MILESTONES.map(({ rate, title }): AchievementDefinition => ({
         id: `autopilot_rate_${rate}`,
         title,

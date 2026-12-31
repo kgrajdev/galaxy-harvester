@@ -45,6 +45,7 @@ export class BootScene extends Scene {
         this.load.audio('achievementUnlockedSound', 'assets/audio/maximize_001.ogg');
         this.load.audio('bgMusic', 'assets/audio/Space_Cadet.ogg');
         this.load.audio('purchasedSound', 'assets/audio/confirmation_002.ogg');
+        this.load.audio('goldMeteorSound', 'assets/audio/coin2.ogg');
 
         // preload planet image components
         for (let idx = 0; idx <= 10; idx++) {

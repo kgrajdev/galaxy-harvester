@@ -14,6 +14,7 @@ export type Station = {
 };
 export default class GameState {
     money: number = 0;
+    goldGiftsCollected = 0;
 
     planets: Planet[] = [];
     ships: Ship[] = [];
