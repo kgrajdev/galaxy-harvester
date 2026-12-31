@@ -1,7 +1,6 @@
-import GameState from "../models/GameState";
+import GameState, { Station } from "../models/GameState";
 import { getStationScale } from "../utils/scale";
-import { PLANET_SPACING_EDGE_PADDING, PLANET_SPACING_MIN_GAP } from "../utils/constants";
-import { DOCK_LAYOUT } from "../utils/constants";
+import { getPlayfieldBounds, getStationFootprint, overlapsFootprint, PlayfieldBounds } from "../utils/playfield-layout";
 import ColorScheme from "../utils/color-theme";
 
 export default class StationPlacementSystem {
@@ -9,6 +8,7 @@ export default class StationPlacementSystem {
     private ghostStation!: Phaser.GameObjects.Image;
     private placementArea!: Phaser.GameObjects.Rectangle;
     private selectedTexture!: string;
+    private footprint!: PlayfieldBounds;
     colors = new ColorScheme();
 
     constructor(
@@ -29,30 +29,19 @@ export default class StationPlacementSystem {
             .setDepth(9999)
             .setScale(getStationScale(this.scene));
 
-        // ===== CALCULATE FOOTPRINT =====
-        const texture = this.scene.textures.get(this.selectedTexture).getSourceImage();
-        const scale = getStationScale(this.scene);
+        this.footprint = getStationFootprint(this.scene, this.selectedTexture);
+        const { left, top, right, bottom } = this.footprint;
 
-        const stationWidth = texture.width * scale;
-        const stationHeight = texture.height * scale;
-
-        const shipsWidth = (DOCK_LAYOUT.maxPerRow - 1) * DOCK_LAYOUT.spacingX;
-        const totalWidth = stationWidth + DOCK_LAYOUT.offsetX + shipsWidth;
-
-        const shipsHeight = (DOCK_LAYOUT.maxRows - 1) * DOCK_LAYOUT.spacingY;
-        const totalHeight = Math.max(stationHeight, shipsHeight + 40);
-
-        // ===== PLACEMENT AREA =====
         this.placementArea = this.scene.add.rectangle(
             0,
             0,
-            totalWidth,
-            totalHeight,
+            right - left,
+            bottom - top,
             0x00ff00,
             0.15
         )
             .setDepth(9998)
-            .setOrigin(0.5)
+            .setOrigin(0)
             .setAlpha(0);
     }
 
@@ -106,7 +95,7 @@ export default class StationPlacementSystem {
         );
     }
 
-    private spawnStation(station: any) {
+    private spawnStation(station: Station) {
         this.scene.add.image(
             station.x,
             station.y,
@@ -126,12 +115,7 @@ export default class StationPlacementSystem {
         this.ghostStation.setPosition(x, y);
         this.ghostStation.setAlpha(0.66);
 
-        // ===== UPDATE PLACEMENT AREA =====
-        const shipsWidth = (DOCK_LAYOUT.maxPerRow - 1) * DOCK_LAYOUT.spacingX;
-
-        const offsetX = (shipsWidth / 2) + (DOCK_LAYOUT.offsetX / 2);
-
-        this.placementArea.setPosition(x + offsetX, y);
+        this.placementArea.setPosition(x + this.footprint.left, y + this.footprint.top);
         this.placementArea.setAlpha(0.25);
 
         const valid = this.isValidStationPosition(x, y);
@@ -142,46 +126,18 @@ export default class StationPlacementSystem {
     }
 
     private isValidStationPosition(x: number, y: number): boolean {
-        const { width, height } = this.scene.scale;
+        const field = getPlayfieldBounds(this.scene.scale.width, this.scene.scale.height);
+        const footprint = {
+            left: x + this.footprint.left,
+            top: y + this.footprint.top,
+            right: x + this.footprint.right,
+            bottom: y + this.footprint.bottom
+        };
 
-        // ===== SCREEN BOUNDS =====
-        if (
-            x < PLANET_SPACING_EDGE_PADDING ||
-            x > width - PLANET_SPACING_EDGE_PADDING ||
-            y < PLANET_SPACING_EDGE_PADDING ||
-            y > height - PLANET_SPACING_EDGE_PADDING
-        ) return false;
-
-        // ===== GET FOOTPRINT SIZE =====
-        const texture = this.scene.textures.get(this.selectedTexture).getSourceImage();
-        const scale = getStationScale(this.scene);
-
-        const stationWidth = texture.width * scale;
-
-        const shipsWidth = (DOCK_LAYOUT.maxPerRow - 1) * DOCK_LAYOUT.spacingX;
-        const footprintWidth = stationWidth + DOCK_LAYOUT.offsetX + shipsWidth;
-
-        const shipsHeight = (DOCK_LAYOUT.maxRows - 1) * DOCK_LAYOUT.spacingY;
-        const footprintHeight = Math.max(texture.height * scale, shipsHeight + 40);
-
-        // ===== OFFSET (same as visual) =====
-        const offsetX = (shipsWidth / 2) + (DOCK_LAYOUT.offsetX / 2);
-        const rectCenterX = x + offsetX;
-        const rectCenterY = y;
-
-        // ===== PLANET COLLISION =====
-        for (const planet of this.state.planets) {
-            const dx = Math.abs(rectCenterX - planet.x);
-            const dy = Math.abs(rectCenterY - planet.y);
-
-            const minDistX = footprintWidth / 2 + planet.radius + PLANET_SPACING_MIN_GAP;
-            const minDistY = footprintHeight / 2 + planet.radius + PLANET_SPACING_MIN_GAP;
-
-            if (dx < minDistX && dy < minDistY) {
-                return false;
-            }
-        }
-
-        return true;
+        return footprint.left >= field.left && footprint.top >= field.top &&
+            footprint.right <= field.right && footprint.bottom <= field.bottom &&
+            this.state.planets.every(planet =>
+                !overlapsFootprint(planet.x, planet.y, planet.radius + 8, footprint)
+            );
     }
 }
