@@ -14,6 +14,7 @@ import StationPlacementSystem from "../systems/StationPlacementSystem";
 import ShipManager from "../systems/ShipManager";
 import ShipRenderer from "../systems/ShipRenderer";
 import GoldenMeteor from "../systems/GoldenMeteor";
+import PlayTimeTracker from "../systems/PlayTimeTracker";
 import {Ship} from "../models/Ship";
 import Planet from "../models/Planet";
 import {showDebugSafeZone} from "../utils/debug";
@@ -33,6 +34,7 @@ export class GameScene extends Scene {
     moneyText!: Phaser.GameObjects.Text;
     private cashRateText!: Phaser.GameObjects.Text;
     private goldenMeteor!: GoldenMeteor;
+    private playTime!: PlayTimeTracker;
     shipDetailText!: Phaser.GameObjects.Text;
     fleetButton: Phaser.GameObjects.Text;
     stationPlacement!: StationPlacementSystem;
@@ -50,6 +52,7 @@ export class GameScene extends Scene {
         const { gameWidth, gameHeight } = fadeInScene(this);
         this.input.setTopOnly(true);
         this.state = this.registry.get('gameState');
+        this.playTime = new PlayTimeTracker(this, this.state, this.saveSystem);
         this.cursorManager = new CursorManager(this);
         this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
 
@@ -204,11 +207,15 @@ export class GameScene extends Scene {
         this.events.on('stationPlaced', this.onStationPlaced, this);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.goldenMeteor.destroy();
+            this.playTime.destroy();
             this.game.events.off('moneyChanged', this.updateMoneyUI, this);
             this.events.off('stationPlaced', this.onStationPlaced, this);
         });
         this.refreshCashRate();
-        if (this.state.station) this.goldenMeteor.start();
+        if (this.state.station) {
+            this.goldenMeteor.start();
+            this.playTime.start();
+        }
     }
 
     private onStationPlaced() {
@@ -216,6 +223,7 @@ export class GameScene extends Scene {
         this.renderShips();
         this.refreshCashRate();
         this.goldenMeteor.start();
+        this.playTime.start();
     }
 
     private collectGoldGift(amount: number) {
@@ -499,6 +507,7 @@ export class GameScene extends Scene {
     }
 
     update(time: number) {
+        this.playTime.tick(time);
         this.shipManager.update(time);
 
         const station = this.state.station;

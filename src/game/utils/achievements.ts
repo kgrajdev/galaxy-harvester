@@ -1,11 +1,33 @@
 import type { AchievementDefinition } from "../models/GameState";
 import { MAX_SHIPS, SHIP_TYPES } from "./constants";
 import { getAutopilotCashPerMinute } from "./harvest-economy";
+import { formatPlayDuration, getCurrentPlayStreak } from "./play-time";
 
 const AUTOPILOT_MILESTONES = [
     { rate: 2500, title: 'Steady Income' },
     { rate: 20000, title: 'Fleet Revenue' },
     { rate: 100000, title: 'Galactic Enterprise' }
+];
+
+const SESSION_MILESTONES = [
+    { minutes: 5, title: 'Settling In' },
+    { minutes: 15, title: 'Extended Flight' },
+    { minutes: 30, title: 'Deep Space Shift' },
+    { minutes: 60, title: 'The Long Haul' }
+];
+
+const TOTAL_TIME_MILESTONES = [
+    { minutes: 30, title: 'Flight Hours' },
+    { minutes: 120, title: 'Regular Pilot' },
+    { minutes: 300, title: 'Seasoned Pilot' },
+    { minutes: 600, title: 'Fleet Veteran' }
+];
+
+const STREAK_MILESTONES = [
+    { days: 2, title: 'Back in Orbit' },
+    { days: 3, title: 'Daily Pilot' },
+    { days: 7, title: 'Week in Orbit' },
+    { days: 14, title: 'Orbital Routine' }
 ];
 
 export const ACHIEVEMENTS: AchievementDefinition[] = [
@@ -91,5 +113,23 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
         title,
         description: `Reach $${rate.toLocaleString('en-GB')}/min from autopilot`,
         condition: state => getAutopilotCashPerMinute(state) >= rate
+    })),
+    ...SESSION_MILESTONES.map(({ minutes, title }): AchievementDefinition => ({
+        id: `session_time_${minutes}`,
+        title,
+        description: `Play for ${formatPlayDuration(minutes * 60_000)} in one session`,
+        condition: (_state, sessionPlayedMs) => sessionPlayedMs >= minutes * 60_000
+    })),
+    ...TOTAL_TIME_MILESTONES.map(({ minutes, title }): AchievementDefinition => ({
+        id: `total_time_${minutes}`,
+        title,
+        description: `Play for ${formatPlayDuration(minutes * 60_000)} in total`,
+        condition: state => state.totalPlayedMs >= minutes * 60_000
+    })),
+    ...STREAK_MILESTONES.map(({ days, title }): AchievementDefinition => ({
+        id: `play_streak_${days}`,
+        title,
+        description: `Play on ${days} consecutive days`,
+        condition: state => getCurrentPlayStreak(state) >= days
     }))
 ];
