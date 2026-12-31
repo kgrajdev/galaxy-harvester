@@ -1,3 +1,4 @@
+import { UI_FONT } from "../utils/typography";
 export default class NotificationManager {
     private scene: Phaser.Scene;
     private queue: any[] = [];
@@ -34,14 +35,15 @@ export default class NotificationManager {
             .setStrokeStyle(2, 0xffffff);
 
         const title = this.scene.add.text(0, -15, data.title, {
-            fontFamily: 'KenneyFutureNarrow',
-            fontSize: '14px',
+            fontFamily: UI_FONT,
+            fontSize: '16px',
+            fontStyle: 'bold',
             color: '#ffd700'
         }).setOrigin(0.5);
 
         const message = this.scene.add.text(0, 10, data.message, {
-            fontFamily: 'KenneyFutureNarrow',
-            fontSize: '12px',
+            fontFamily: UI_FONT,
+            fontSize: '14px',
             color: '#ffffff',
             wordWrap: { width: 220 }
         }).setOrigin(0.5);

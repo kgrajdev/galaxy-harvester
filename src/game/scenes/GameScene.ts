@@ -1,3 +1,4 @@
+import { UI_FONT, getTextSize } from "../utils/typography";
 import { Scene } from "phaser";
 import { fadeInScene } from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
@@ -8,7 +9,7 @@ import {
     GAME_DEBUG, INTRO_MESSAGE,
 } from "../utils/constants";
 import ColorScheme from "../utils/color-theme";
-import {createCometField, createStarfield, openScene} from "../utils/helpers";
+import {createCometField, createStarfield, formatShipLabel, openScene} from "../utils/helpers";
 import StationPlacementSystem from "../systems/StationPlacementSystem";
 import ShipManager from "../systems/ShipManager";
 import ShipRenderer from "../systems/ShipRenderer";
@@ -18,7 +19,6 @@ import {showDebugSafeZone} from "../utils/debug";
 import InfoPanelManager from "../systems/InfoPanelManager";
 import formatMoneyNumber from "../utils/format-money-number";
 import CursorManager from "../systems/CursorManager";
-import {getScale} from "../utils/scale";
 import {fitStationToPlayfield, getDockLayout} from "../utils/playfield-layout";
 import {AchievementManager} from "../systems/AchievementManager";
 
@@ -76,9 +76,9 @@ export class GameScene extends Scene {
 
         // ===== MENU =====
         this.menuButton = this.add.text(25, 25, 'Menu', {
-            fontFamily: 'KenneyFutureNarrow',
+            fontFamily: UI_FONT,
             align: 'center',
-            fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
+            fontSize: getTextSize(this, 25, 15),
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -139,9 +139,9 @@ export class GameScene extends Scene {
         });
 
         this.moneyText = this.add.text(gameWidth/2, 25, '', {
-            fontFamily: 'KenneyFutureNarrow',
+            fontFamily: UI_FONT,
             align: 'center',
-            fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
+            fontSize: getTextSize(this, 25, 15),
             color: this.colors.get('themeLight')
         })
             .setOrigin(0.5)
@@ -152,9 +152,9 @@ export class GameScene extends Scene {
         });
 
         this.fleetButton = this.add.text(this.menuButton.x, this.menuButton.y + Math.min(50, gameHeight * 0.075), 'Fleet', {
-            fontFamily: 'KenneyFutureNarrow',
+            fontFamily: UI_FONT,
             align: 'center',
-            fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
+            fontSize: getTextSize(this, 25, 15),
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -181,13 +181,14 @@ export class GameScene extends Scene {
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
 
         this.shipDetailText = this.add.text(0, 0, '', {
-            fontFamily: 'KenneyFutureNarrow',
+            fontFamily: UI_FONT,
             color: '#ffffff',
             backgroundColor: '#000000',
             padding: { left: 10, right: 10, top: 15, bottom: 15 },
-            fontSize: `${Math.round(15 * getScale(this))}px`
+            fontSize: getTextSize(this, 15, 13)
         })
             .setOrigin(0, 0.5)
+            .setVisible(false)
             .setDepth(1000);
 
         this.game.events.on('achievementUnlocked', () => {
@@ -231,8 +232,8 @@ export class GameScene extends Scene {
                 -planet.radius - 10,
                 planet.name,
                 {
-                    fontFamily: 'KenneyFutureNarrow',
-                    fontSize: `${Math.round(15 * getScale(this))}px`,
+                    fontFamily: UI_FONT,
+                    fontSize: getTextSize(this, 15, 13),
                     color: this.colors.get('themeLight'),
                     fontStyle: 'bold',
                     padding: { x: 5, y: 5 },
@@ -361,18 +362,19 @@ export class GameScene extends Scene {
     }
 
     toggleShipDetails(ship: Ship, shown: boolean) {
-        const visuals = this.shipRenderer.getVisual(ship.id);
-        this.shipDetailText.x = 0;
-        this.shipDetailText.y = 0;
-        this.shipDetailText.setText('');
+        this.shipDetailText.setVisible(false);
+        if (!shown) return;
 
-        if (shown) {
-            this.shipDetailText.setText(`${ship.typeId}`);
-            this.shipDetailText.x = visuals.docked.x+25;
-            this.shipDetailText.y = visuals.docked.y;
-        } else {
-            return;
-        }
+        const fleetIndex = this.state.ships.findIndex(ownedShip => ownedShip.id === ship.id);
+        const sprite = this.shipRenderer.getVisual(ship.id)?.docked;
+        if (fleetIndex === -1 || !sprite) return;
+
+        const label = this.shipDetailText.setText(formatShipLabel(ship.typeId, fleetIndex));
+        const rightX = sprite.x + 25;
+        const x = rightX + label.width <= this.scale.width
+            ? rightX
+            : Math.max(0, sprite.x - 25 - label.width);
+        label.setPosition(x, sprite.y).setVisible(true);
     }
 
     onPlanetClicked(planet: Planet) {
@@ -470,8 +472,8 @@ export class GameScene extends Scene {
         const y = this.moneyText.y + 100;
 
         const text = this.add.text(x, y, `+${formatMoneyNumber.format(amount)}`, {
-            fontFamily: 'KenneyFutureNarrow',
-            fontSize: `${Math.round(30 * getScale(this))}px`,
+            fontFamily: UI_FONT,
+            fontSize: getTextSize(this, 30, 16),
             color: this.colors.get('themeSecondaryLight')
         })
             .setOrigin(0.5)
@@ -501,8 +503,8 @@ export class GameScene extends Scene {
         const text = this.add.text(gameWidth / 2, gameHeight / 2 - Math.min(40, panel.height * 0.14),
             INTRO_MESSAGE,
             {
-                fontFamily: 'KenneyFutureNarrow',
-                fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
+                fontFamily: UI_FONT,
+                fontSize: getTextSize(this, 25, 15),
                 align: 'center',
                 color: this.colors.get('themeLight'),
                 wordWrap: { width: panel.width-30 }
@@ -512,8 +514,8 @@ export class GameScene extends Scene {
         const button = this.add.text(gameWidth / 2, gameHeight / 2 + panel.height * 0.36,
             '[ Begin ]',
             {
-                fontFamily: 'KenneyFutureNarrow',
-                fontSize: `${Math.max(16, Math.round(30 * getScale(this)))}px`,
+                fontFamily: UI_FONT,
+                fontSize: getTextSize(this, 30, 16),
                 color: this.colors.get('themeLight')
             }
         )

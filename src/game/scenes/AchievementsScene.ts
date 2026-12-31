@@ -1,10 +1,10 @@
+import { UI_FONT, getTextSize } from "../utils/typography";
 import {Scene} from "phaser";
 import {fadeInScene} from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
 import ColorScheme from "../utils/color-theme";
 import {openScene} from "../utils/helpers";
 import GameState from "../models/GameState";
-import {getScale} from "../utils/scale";
 import CursorManager from "../systems/CursorManager";
 import {ACHIEVEMENTS} from "../utils/constants";
 
@@ -29,9 +29,9 @@ export class AchievementsScene extends Scene {
 
         // ===== MENU BUTTON
         this.backButton = this.add.text(gameWidth - gameWidth + 25, gameHeight - gameHeight + 25, 'Back', {
-            fontFamily: 'KenneyFutureNarrow',
+            fontFamily: UI_FONT,
             align: 'center',
-            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontSize: getTextSize(this, 25, 15),
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -54,22 +54,23 @@ export class AchievementsScene extends Scene {
     }
 
     renderAchievements() {
-        const startX = 40;
-        let y = 120;
+        const startX = 24;
+        let y = Math.min(120, this.scale.height * 0.19);
 
         ACHIEVEMENTS.forEach(a => {
             const unlocked = this.state.achievements.includes(a.id);
 
-            this.add.text(startX, y,
+            const entry = this.add.text(startX, y,
                 `${unlocked ? '✓' : '✗'} ${a.title} - ${a.description}`, {
-                    fontFamily: 'KenneyFutureNarrow',
+                    fontFamily: UI_FONT,
                     color: unlocked
                         ? this.colors.get('themeSuccess')
                         : this.colors.get('themeTertiaryLight'),
-                    fontSize: `${Math.round(14 * getScale(this))}px`
+                    fontSize: getTextSize(this, 14),
+                    wordWrap: { width: this.scale.width - startX * 2 }
                 });
 
-            y += 30;
+            y += Math.max(22, entry.height + 5);
         });
     }
 }

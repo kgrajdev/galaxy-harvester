@@ -1,3 +1,4 @@
+import { UI_FONT } from "./typography";
 // ─── Game Constants
 
 import ColorScheme from "../utils/color-theme";
@@ -98,8 +99,8 @@ export const NAME_SUFFIXES = [
 
 export const SAVE_KEY = 'galaxy_harvester_game';
 
-export const SCENE_HEADING_STYLES = {fontFamily: 'KenneySpace', align: 'center', fontSize: '30px', color: colors.get('themePrimaryLight')};
-export const MAIN_MENU_ITEM_STYLES = {fontFamily: 'KenneySpace', align: 'center', fontSize: '30px', color: colors.get('themeLight')};
+export const SCENE_HEADING_STYLES = {fontFamily: UI_FONT, align: 'center', fontSize: '30px', color: colors.get('themePrimaryLight')};
+export const MAIN_MENU_ITEM_STYLES = {fontFamily: UI_FONT, align: 'center', fontSize: '30px', color: colors.get('themeLight')};
 
 export const GAME_DEBUG = false;
 export const PLANET_SPACING_MIN_GAP = 35;

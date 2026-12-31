@@ -204,7 +204,7 @@ export default class ShipManager {
     initializeShips(time: number) {
         this.state.ships.forEach(ship => {
 
-            this.applyUpgrades(ship);
+            ShipManager.applyUpgrades(ship);
 
             // charging ships after reload
             if (ship.state === 'charging') {
@@ -224,7 +224,7 @@ export default class ShipManager {
         });
     }
 
-    applyUpgrades(ship: Ship) {
+    static applyUpgrades(ship: Ship) {
         const base = SHIP_TYPES.find(t => t.id === ship.typeId);
         if (!base) return;
 

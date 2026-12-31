@@ -1,5 +1,6 @@
 import {fadeOutScene} from "./scene-switcher";
 import Phaser from "phaser";
+import { SHIP_TYPES } from "./constants";
 
 export function createStarfield(scene: Phaser.Scene, width: number, height: number) {
     const MAX_STARS = 120;
@@ -173,4 +174,9 @@ export function createMainMenuBackground(scene: Phaser.Scene, gameWidth: number,
 
 export function openScene(sceneName: string, scene: Phaser.Scene) {
     fadeOutScene(sceneName, scene);
+}
+
+export function formatShipLabel(typeId: string, fleetIndex: number) {
+    const typeName = SHIP_TYPES.find(type => type.id === typeId)?.name ?? typeId;
+    return `#${fleetIndex + 1} ${typeName}`;
 }

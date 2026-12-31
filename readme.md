@@ -80,7 +80,8 @@ The game is centered around space machines harvesting resources from planets.
 
 ### AI usage
 - AI was used to create the game logo/favicon.
-- All other assets come from Kenney Game Assets All-in-1 pack.
+- Other game art and audio come from the Kenney Game Assets All-in-1 pack.
+- The UI uses [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), distributed under the [SIL Open Font License 1.1](public/assets/font/OFL.txt).
 
 ## Dev Instructions
 
