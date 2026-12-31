@@ -1,76 +1,56 @@
-import { UI_FONT, getTextSize } from "../utils/typography";
-import {Scene} from "phaser";
-import {fadeInScene} from "../utils/scene-switcher";
-import SoundManager from "../utils/sound-manager";
-import ColorScheme from "../utils/color-theme";
-import {openScene} from "../utils/helpers";
+import { Scene } from "phaser";
 import GameState from "../models/GameState";
-import CursorManager from "../systems/CursorManager";
-import {ACHIEVEMENTS} from "../utils/constants";
+import MenuPanel from "../systems/MenuPanel";
+import ColorScheme from "../utils/color-theme";
+import { ACHIEVEMENTS } from "../utils/constants";
+import { openScene } from "../utils/helpers";
+import { fadeInScene } from "../utils/scene-switcher";
+import SoundManager from "../utils/sound-manager";
 
 export class AchievementsScene extends Scene {
-    soundManager!: SoundManager;
-    state!: GameState;
-    colors = new ColorScheme();
-    cursorManager: CursorManager;
-    backButton!: Phaser.GameObjects.Text;
-
     constructor() {
         super('AchievementsScene');
     }
 
-    create(): void {
-        const {gameWidth, gameHeight} = fadeInScene(this);
-        this.cursorManager = new CursorManager(this);
-        this.input.setDefaultCursor('url(assets/ui/pointer_scifi_a.png) 0 0, auto');
-        this.state = this.registry.get('gameState');
-        this.soundManager = SoundManager.getInstance(this, this.state);
-        this.soundManager.playBackgroundMusic();
+    create() {
+        fadeInScene(this);
+        const state: GameState = this.registry.get('gameState');
+        const sound = SoundManager.getInstance(this, state);
+        sound.playBackgroundMusic();
+        const colors = new ColorScheme();
 
-        // ===== MENU BUTTON
-        this.backButton = this.add.text(gameWidth - gameWidth + 25, gameHeight - gameHeight + 25, 'Back', {
-            fontFamily: UI_FONT,
-            align: 'center',
-            fontSize: getTextSize(this, 25, 15),
-            color: this.colors.get('themeLight')
-        })
-            .setOrigin(0, 0.5)
-            .setInteractive({useHandCursor: false});
-        this.cursorManager.bindInteractive(this.backButton);
-        this.backButton.on('pointerdown', () => {
-            this.soundManager.playClickBackSound();
+        const unlocked = new Set(state.achievements);
+        const count = ACHIEVEMENTS.filter(achievement => unlocked.has(achievement.id)).length;
+        let leaving = false;
+        const panel = new MenuPanel(this, 'Achievements', () => {
+            if (leaving) return;
+            leaving = true;
+            sound.playClickBackSound();
             openScene('MainMenuScene', this);
-        }).on('pointerover', () => {
-            this.backButton.setStyle({
-                color: this.colors.get('themePrimaryLight')
+        }, `${count} / ${ACHIEVEMENTS.length}`);
+
+        const columns = panel.contentWidth >= 620 ? 2 : 1;
+        const gap = 10;
+        const width = Math.floor((panel.contentWidth - (columns - 1) * gap) / columns);
+        const cardHeight = 82;
+        for (const [index, achievement] of ACHIEVEMENTS.entries()) {
+            const x = (index % columns) * (width + gap);
+            const y = Math.floor(index / columns) * (cardHeight + gap);
+            const card = panel.card(panel.content, x, y, width, cardHeight);
+            const earned = unlocked.has(achievement.id);
+            panel.text(card, 12, 12, achievement.title, { fontStyle: 'bold' });
+            panel.text(card, width - 12, 13, earned ? 'Unlocked' : 'Locked', {
+                fontSize: '14px',
+                color: colors.get(earned ? 'themeSuccessLight' : 'themeTertiaryLight')
+            }).setOrigin(1, 0);
+            panel.text(card, 12, 39, achievement.description, {
+                fontSize: '15px',
+                color: colors.get('themeTertiaryLight'),
+                wordWrap: { width: width - 24 }
             });
-        }).on('pointerout', () => {
-            this.backButton.setStyle({
-                color: this.colors.get('themeLight')
-            });
-        });
+        }
 
-        this.renderAchievements();
-    }
-
-    renderAchievements() {
-        const startX = 24;
-        let y = Math.min(120, this.scale.height * 0.19);
-
-        ACHIEVEMENTS.forEach(a => {
-            const unlocked = this.state.achievements.includes(a.id);
-
-            const entry = this.add.text(startX, y,
-                `${unlocked ? '✓' : '✗'} ${a.title} - ${a.description}`, {
-                    fontFamily: UI_FONT,
-                    color: unlocked
-                        ? this.colors.get('themeSuccess')
-                        : this.colors.get('themeTertiaryLight'),
-                    fontSize: getTextSize(this, 14),
-                    wordWrap: { width: this.scale.width - startX * 2 }
-                });
-
-            y += Math.max(22, entry.height + 5);
-        });
+        const rows = Math.ceil(ACHIEVEMENTS.length / columns);
+        panel.setContentHeight(rows * (cardHeight + gap) - gap + 1);
     }
 }

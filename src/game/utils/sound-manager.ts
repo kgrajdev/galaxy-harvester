@@ -37,8 +37,14 @@ export default class SoundManager {
         if (!SoundManager.instance) {
             SoundManager.instance = new SoundManager(scene, gameState);
         } else {
-            // update scene reference when switching scenes
             SoundManager.instance.scene = scene;
+            if (SoundManager.instance.gameState !== gameState) {
+                SoundManager.instance.gameState = gameState;
+                SoundManager.instance.bgMusic.volume = gameState.gameSettings.bgMusicVolume;
+                if (!gameState.gameSettings.isBgMusicOn && SoundManager.instance.bgMusic.isPlaying) {
+                    SoundManager.instance.bgMusic.stop();
+                }
+            }
         }
         return SoundManager.instance;
     }
