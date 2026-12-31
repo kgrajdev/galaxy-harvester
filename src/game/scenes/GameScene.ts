@@ -2,7 +2,7 @@ import { Scene } from "phaser";
 import { fadeInScene } from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
 import GameState from "../models/GameState";
-import { generateMap } from "../systems/GalaxyGenerator";
+import { generateMap, layoutPlanets } from "../systems/GalaxyGenerator";
 import SaveSystem from "../systems/SaveSystem";
 import {
     GAME_DEBUG, INTRO_MESSAGE,
@@ -19,6 +19,7 @@ import InfoPanelManager from "../systems/InfoPanelManager";
 import formatMoneyNumber from "../utils/format-money-number";
 import CursorManager from "../systems/CursorManager";
 import {getScale} from "../utils/scale";
+import {fitStationToPlayfield, getDockLayout} from "../utils/playfield-layout";
 import {AchievementManager} from "../systems/AchievementManager";
 
 export class GameScene extends Scene {
@@ -55,9 +56,11 @@ export class GameScene extends Scene {
         this.soundManager = SoundManager.getInstance(this, this.state);
         this.soundManager.playBackgroundMusic();
 
-        // ===== MAP GENERATION =====
-        if (this.state.planets.length === 0) {
-            this.state.planets = generateMap(gameWidth, gameHeight);
+        const savedStation = this.state.station;
+        const savedPlanets = this.state.planets;
+        this.state.station = savedStation && fitStationToPlayfield(this, savedStation);
+        this.state.planets = layoutPlanets(this, savedPlanets.length ? savedPlanets : generateMap(), this.state.station);
+        if (this.state.planets !== savedPlanets || this.state.station !== savedStation) {
             this.saveSystem.save(this.state);
         }
 
@@ -75,7 +78,7 @@ export class GameScene extends Scene {
         this.menuButton = this.add.text(25, 25, 'Menu', {
             fontFamily: 'KenneyFutureNarrow',
             align: 'center',
-            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -138,7 +141,7 @@ export class GameScene extends Scene {
         this.moneyText = this.add.text(gameWidth/2, 25, '', {
             fontFamily: 'KenneyFutureNarrow',
             align: 'center',
-            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
             color: this.colors.get('themeLight')
         })
             .setOrigin(0.5)
@@ -148,10 +151,10 @@ export class GameScene extends Scene {
             balance: this.state.money
         });
 
-        this.fleetButton = this.add.text(this.menuButton.x, this.menuButton.y+50, 'Fleet', {
+        this.fleetButton = this.add.text(this.menuButton.x, this.menuButton.y + Math.min(50, gameHeight * 0.075), 'Fleet', {
             fontFamily: 'KenneyFutureNarrow',
             align: 'center',
-            fontSize: `${Math.round(25 * getScale(this))}px`,
+            fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
             color: this.colors.get('themeLight')
         })
             .setOrigin(0, 0.5)
@@ -225,7 +228,7 @@ export class GameScene extends Scene {
             // LABEL
             const label = this.add.text(
                 0,
-                -40,
+                -planet.radius - 10,
                 planet.name,
                 {
                     fontFamily: 'KenneyFutureNarrow',
@@ -264,18 +267,16 @@ export class GameScene extends Scene {
         const station = this.state.station;
         if (!station) return;
 
-        const MAX_PER_ROW = 4;
-        const spacingX = 50;
-        const spacingY = 50;
+        const { maxPerRow, spacingX, spacingY, offsetX } = getDockLayout(this);
 
         const dockedShips = this.state.ships.filter(
-            ship => ship.state === 'idle' || ship.state === 'charging'
+            ship => ship.state === 'idle' || ship.state === 'charging' || ship.state === 'selected'
         );
 
         dockedShips.forEach((ship, index) => {
 
-            const row = Math.floor(index / MAX_PER_ROW);
-            const col = index % MAX_PER_ROW;
+            const row = Math.floor(index / maxPerRow);
+            const col = index % maxPerRow;
 
             const baseX = station.x;
             const baseY = station.y;
@@ -283,15 +284,18 @@ export class GameScene extends Scene {
             const xOffset = col * spacingX;
             const yOffset = row * spacingY;
 
-            this.shipRenderer.createDocked(
+            const sprite = this.shipRenderer.createDocked(
                 ship,
-                baseX + 33 + xOffset,
+                baseX + offsetX + xOffset,
                 baseY + yOffset,
                 this.cursorManager,
                 (onShipClick) => this.toggleShip(onShipClick),
                 (onShipOver) => this.shipOver(onShipOver),
                 (onShipOut) => this.shipOut(onShipOut),
             );
+            if (ship.state === 'selected') {
+                sprite.setTint(this.colors.getHex('themeSecondaryLight'));
+            }
         });
     }
 
@@ -399,7 +403,7 @@ export class GameScene extends Scene {
                 this.shipRenderer.destroyTravel(ship);
                 this.shipRenderer.createDocked(
                     ship,
-                    planet.x - planet.radius/2 + (index * 50),
+                    planet.x - planet.radius / 2 + index * getDockLayout(this).spacingX,
                     planet.y + 32,
                     this.cursorManager,
                     (onShipClick) => this.toggleShip(onShipClick),
@@ -418,38 +422,7 @@ export class GameScene extends Scene {
             case 'charging':
                 this.shipRenderer.destroyTravel(ship);
 
-                if (station) {
-                    // const index = this.state.ships.findIndex(s => s.id === ship.id);
-                    const MAX_PER_ROW = 4;
-                    const spacingX = 50;
-                    const spacingY = 50;
-
-                    const dockedShips = this.state.ships.filter(
-                        ship => ship.state === 'idle' || ship.state === 'charging'
-                    );
-
-                    dockedShips.forEach((ship, index) => {
-
-                        const row = Math.floor(index / MAX_PER_ROW);
-                        const col = index % MAX_PER_ROW;
-
-                        const baseX = station.x;
-                        const baseY = station.y;
-
-                        const xOffset = col * spacingX;
-                        const yOffset = row * spacingY;
-
-                        this.shipRenderer.createDocked(
-                            ship,
-                            baseX + 33 + xOffset,
-                            baseY + yOffset,
-                            this.cursorManager,
-                            (onShipClick) => this.toggleShip(onShipClick),
-                            (onShipOver) => this.shipOver(onShipOver),
-                            (onShipOut) => this.shipOut(onShipOut),
-                        );
-                    });
-                }
+                this.renderShips();
                 break;
         }
     }
@@ -520,27 +493,27 @@ export class GameScene extends Scene {
             .setOrigin(0)
             .setDepth(10000);
 
-        const panel = this.add.rectangle(gameWidth / 2, gameHeight / 2, gameWidth*0.66, gameHeight*0.75, 0x000000, 0.99)
+        const panel = this.add.rectangle(gameWidth / 2, gameHeight / 2, Math.min(gameWidth - 24, Math.max(280, gameWidth * 0.66)), gameHeight * 0.75, 0x000000, 0.99)
             .setStrokeStyle(2, 0xffffff)
             .setOrigin(0.5)
             .setDepth(10001);
 
-        const text = this.add.text(gameWidth / 2, gameHeight / 2 - 40,
+        const text = this.add.text(gameWidth / 2, gameHeight / 2 - Math.min(40, panel.height * 0.14),
             INTRO_MESSAGE,
             {
                 fontFamily: 'KenneyFutureNarrow',
-                fontSize: `${Math.round(25 * getScale(this))}px`,
+                fontSize: `${Math.max(13, Math.round(25 * getScale(this)))}px`,
                 align: 'center',
                 color: this.colors.get('themeLight'),
                 wordWrap: { width: panel.width-30 }
             }
         ).setOrigin(0.5).setDepth(10002);
 
-        const button = this.add.text(gameWidth / 2, gameHeight / 2 + 130,
+        const button = this.add.text(gameWidth / 2, gameHeight / 2 + panel.height * 0.36,
             '[ Begin ]',
             {
                 fontFamily: 'KenneyFutureNarrow',
-                fontSize: `${Math.round(30 * getScale(this))}px`,
+                fontSize: `${Math.max(16, Math.round(30 * getScale(this)))}px`,
                 color: this.colors.get('themeLight')
             }
         )

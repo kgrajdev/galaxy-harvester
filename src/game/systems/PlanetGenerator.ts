@@ -4,30 +4,7 @@ import {
     NAME_SUFFIXES, RESOURCE_TYPES
 } from '../utils/constants';
 
-export function generatePlanetData(gameWidth: number, gameHeight: number) {
-    const BASE_SIZE = 1024;
-    const isMobile = gameWidth < 600;
-
-    const SCALE_MIN = isMobile ? 0.03 : 0.10;
-    const SCALE_MAX = isMobile ? 0.10 : 0.16;
-
-    const scale = Phaser.Math.FloatBetween(SCALE_MIN, SCALE_MAX);
-    const radius = (BASE_SIZE * scale) / 2;
-
-    const EDGE_PADDING = isMobile ? 25 : 50;
-    const LABEL_SPACE = isMobile ? 10 : 20;
-
-    const minX = radius + EDGE_PADDING;
-    const maxX = gameWidth - radius - EDGE_PADDING;
-
-    const minY = radius + EDGE_PADDING;
-    const maxY = gameHeight - radius - EDGE_PADDING - LABEL_SPACE;
-
-
-    // --- POSITION (FloatBetween for better distribution) ---
-    const x = Phaser.Math.FloatBetween(minX, maxX);
-    const y = Phaser.Math.FloatBetween(minY, maxY);
-
+export function generatePlanetData() {
     const baseIndex = Phaser.Math.Between(0, PLANET_LAYERS.BASE_COUNT - 1);
     const noiseIndex = Phaser.Math.Between(0, PLANET_LAYERS.NOISE_COUNT - 1);
     const lightIndex = Phaser.Math.Between(0, PLANET_LAYERS.LIGHT_COUNT - 1);
@@ -35,10 +12,10 @@ export function generatePlanetData(gameWidth: number, gameHeight: number) {
     return {
         id: Phaser.Utils.String.UUID(),
         name: generatePlanetName(),
-        x,
-        y,
-        scale,
-        radius,
+        x: 0,
+        y: 0,
+        scale: Phaser.Math.FloatBetween(0.10, 0.16),
+        radius: 0,
         baseIndex,
         noiseIndex,
         lightIndex,
