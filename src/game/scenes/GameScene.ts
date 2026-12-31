@@ -6,7 +6,7 @@ import GameState from "../models/GameState";
 import { generateMap, layoutPlanets } from "../systems/GalaxyGenerator";
 import SaveSystem from "../systems/SaveSystem";
 import {
-    GAME_DEBUG, INTRO_MESSAGE,
+    GAME_DEBUG, INTRO_MESSAGE, MAX_SHIPS,
 } from "../utils/constants";
 import ColorScheme from "../utils/color-theme";
 import {createCometField, createStarfield, formatShipLabel, openScene} from "../utils/helpers";
@@ -38,6 +38,7 @@ export class GameScene extends Scene {
     shipManager!: ShipManager;
     shipRenderer!: ShipRenderer;
     stationGlow?: Phaser.FX.Glow;
+    private readonly planetParking = new Map<string, { planetId: string; slot: number }>();
 
     constructor() {
         super('GameScene');
@@ -103,6 +104,7 @@ export class GameScene extends Scene {
 
         // ===== SYSTEMS =====
         this.shipRenderer = new ShipRenderer(this);
+        this.planetParking.clear();
         this.shipManager = new ShipManager(
             this.game,
             this.state,
@@ -129,6 +131,11 @@ export class GameScene extends Scene {
         if (this.state.station) {
             this.shipManager.spawnStarterShip();
             this.renderShips();
+            for (const ship of this.state.ships) {
+                if (ship.state !== 'harvesting') continue;
+                const planet = this.state.planets.find(p => p.id === ship.targetPlanetId);
+                if (planet) this.parkShipAtPlanet(ship, planet);
+            }
         }
         this.shipManager.initializeShips(this.time.now);
 
@@ -401,20 +408,12 @@ export class GameScene extends Scene {
 
             case 'harvesting':
                 if (!planet) return;
-                const index = this.state.ships.findIndex(s => s.id === ship.id);
                 this.shipRenderer.destroyTravel(ship);
-                this.shipRenderer.createDocked(
-                    ship,
-                    planet.x - planet.radius / 2 + index * getDockLayout(this).spacingX,
-                    planet.y + 32,
-                    this.cursorManager,
-                    (onShipClick) => this.toggleShip(onShipClick),
-                    (onShipOver) => this.shipOver(onShipOver),
-                    (onShipOut) => this.shipOut(onShipOut),
-                );
+                this.parkShipAtPlanet(ship, planet);
                 break;
 
             case 'returning':
+                this.planetParking.delete(ship.id);
                 if (!planet) return;
                 this.shipRenderer.removeDocked(ship);
                 this.shipRenderer.createTravelShip(ship, planet);
@@ -427,6 +426,40 @@ export class GameScene extends Scene {
                 this.renderShips();
                 break;
         }
+    }
+
+    private parkShipAtPlanet(ship: Ship, planet: Planet) {
+        const occupied = new Set<number>();
+        for (const [shipId, parking] of this.planetParking) {
+            if (shipId !== ship.id && parking.planetId === planet.id) occupied.add(parking.slot);
+        }
+
+        let slot = 0;
+        while (occupied.has(slot)) slot++;
+        this.planetParking.set(ship.id, { planetId: planet.id, slot });
+
+        const { width, height } = this.scale;
+        const { spacingX, spacingY } = getDockLayout(this);
+        const columns = 3;
+        const horizontalInset = 22;
+        const firstX = Phaser.Math.Clamp(planet.x - spacingX, horizontalInset, width - horizontalInset - 2 * spacingX);
+        const positions = [firstX, firstX + spacingX, firstX + 2 * spacingX];
+        positions.sort((a, b) => Math.abs(a - planet.x) - Math.abs(b - planet.x));
+
+        const row = Math.floor(slot / columns);
+        const firstRowOffset = 32;
+        const dockHeight = firstRowOffset + (Math.ceil(MAX_SHIPS / columns) - 1) * spacingY + 30;
+        const spaceBelow = height - planet.y;
+        const direction = spaceBelow < dockHeight && planet.y > spaceBelow ? -1 : 1;
+        this.shipRenderer.createDocked(
+            ship,
+            positions[slot % columns],
+            planet.y + direction * (firstRowOffset + row * spacingY),
+            this.cursorManager,
+            (onShipClick) => this.toggleShip(onShipClick),
+            (onShipOver) => this.shipOver(onShipOver),
+            (onShipOut) => this.shipOut(onShipOut),
+        );
     }
 
     update(time: number) {
