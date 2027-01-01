@@ -70,7 +70,7 @@ export default class GoldenMeteor {
             this.playfield.tweens.killTweensOf(meteor);
             this.removeMeteor();
             // Use multiples of $50 so rewards are easy to read at a glance.
-            this.award(Phaser.Math.Between(7, 30) * 50);
+            this.award(Phaser.Math.Between(7, 50) * 50);
             this.start();
         });
 
@@ -78,7 +78,7 @@ export default class GoldenMeteor {
             targets: meteor,
             x: exit.x,
             y: exit.y,
-            duration: Phaser.Math.Between(4800, 6900),
+            duration: Phaser.Math.Between(4800, 6200),
             ease: 'Linear',
             onComplete: () => {
                 if (this.meteor !== meteor) return;

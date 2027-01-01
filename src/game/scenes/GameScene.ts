@@ -231,10 +231,10 @@ export class GameScene extends Scene {
         this.state.money += amount;
         this.state.goldGiftsCollected++;
         this.saveSystem.save(this.state);
-        this.game.events.emit('notify', {
-            title: 'Gift of Gold',
-            message: `Collected $${amount.toLocaleString('en-GB')}`
-        });
+        // this.game.events.emit('notify', {
+        //     title: 'Gift of Gold',
+        //     message: `Collected $${amount.toLocaleString('en-GB')}`
+        // });
         this.game.events.emit('moneyChanged', { earned: amount, balance: this.state.money });
     }
 

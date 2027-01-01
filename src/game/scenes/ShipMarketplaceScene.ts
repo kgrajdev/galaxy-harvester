@@ -72,10 +72,10 @@ export default class ShipMarketplaceScene extends ShipListScene {
         this.state.money -= type.cost;
         this.state.ships.push(ship);
         this.soundManager.playPurchasedSound();
-        this.game.events.emit('notify', {
-            title: 'Ship Purchased!',
-            message: `${type.name} added to fleet`
-        });
+        // this.game.events.emit('notify', {
+        //     title: 'Ship Purchased!',
+        //     message: `${type.name} added to fleet`
+        // });
         this.game.events.emit('shipPurchased');
         this.persist();
     }

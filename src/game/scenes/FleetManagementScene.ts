@@ -59,10 +59,10 @@ export default class FleetManagementScene extends ShipListScene {
             card.add(this.paidAction(width, y, 'Upgrade', cost, () => {
                 ship[upgrade.level] = currentLevel + 1;
                 ShipManager.applyUpgrades(ship);
-                this.game.events.emit('notify', {
-                    title: 'Ship Upgraded!',
-                    message: `${upgrade.label} upgraded to Level ${ship[upgrade.level]}`
-                });
+                // this.game.events.emit('notify', {
+                //     title: 'Ship Upgraded!',
+                //     message: `${upgrade.label} upgraded to Level ${ship[upgrade.level]}`
+                // });
                 this.game.events.emit('upgradePurchased');
             }));
         }
@@ -74,10 +74,10 @@ export default class FleetManagementScene extends ShipListScene {
         } else {
             card.add(this.paidAction(width, autopilotY, 'Buy', ship.autoPilotCost ?? AUTOPILOT_COST, () => {
                 ship.autoPilot = true;
-                this.game.events.emit('notify', {
-                    title: 'Ship Upgraded!',
-                    message: `Autopilot enabled for ${ship.typeId}`
-                });
+                // this.game.events.emit('notify', {
+                //     title: 'Ship Upgraded!',
+                //     message: `Autopilot enabled for ${ship.typeId}`
+                // });
                 this.game.events.emit('autopilotPurchased');
             }));
         }
@@ -114,19 +114,19 @@ export default class FleetManagementScene extends ShipListScene {
         if (this.itemCount <= 1) {
             this.soundManager.playClickErrorSound();
             this.cameras.main.shake(100, 0.01);
-            this.game.events.emit('notify', {
-                title: 'Error',
-                message: 'Cannot scrap your last ship!'
-            });
+            // this.game.events.emit('notify', {
+            //     title: 'Error',
+            //     message: 'Cannot scrap your last ship!'
+            // });
             return;
         }
 
         this.state.ships = this.state.ships.filter(ownedShip => ownedShip.id !== ship.id);
         this.soundManager.playClickSound();
-        this.game.events.emit('notify', {
-            title: 'Ship Scrapped!',
-            message: `${ship.typeId} has been deleted`
-        });
+        // this.game.events.emit('notify', {
+        //     title: 'Ship Scrapped!',
+        //     message: `${ship.typeId} has been deleted`
+        // });
         this.game.events.emit('shipScrapped');
         this.persist();
     }
