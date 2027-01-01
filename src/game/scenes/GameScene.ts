@@ -111,6 +111,7 @@ export class GameScene extends Scene {
             this,
             this.state,
             () => this.saveSystem.save(this.state),
+            this.cursorManager,
         );
         if (!this.state.station) {
             this.showIntroOverlay(gameWidth, gameHeight);
@@ -582,7 +583,8 @@ export class GameScene extends Scene {
             .setInteractive({ useHandCursor: false });
         this.cursorManager.bindInteractive(button);
 
-        button.on('pointerdown', () => {
+        button.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+            const touchPlacement = pointer.wasTouch;
             bg.destroy();
             panel.destroy();
             text.destroy();
@@ -591,7 +593,7 @@ export class GameScene extends Scene {
 
             // 👉 NOW enable placement
             this.time.delayedCall(100, () => {
-                this.stationPlacement.enableStationPlacement();
+                this.stationPlacement.enableStationPlacement(touchPlacement);
             });
         })
             .on('pointerover', () => {

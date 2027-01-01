@@ -44,11 +44,12 @@ export class MainMenuScene extends Scene {
                 prepare: () => this.registry.set('gameState', saveSystem.load())
             },
             { caption: 'Achievements', target: 'AchievementsScene' },
-            { caption: 'Settings', target: 'SettingsScene' }
+            { caption: 'Settings', target: 'SettingsScene' },
+            { caption: 'Help', target: 'HelpScene' }
         ];
 
         const gap = 8;
-        const columns = gameHeight < 320 && gameWidth >= 408 ? 2 : 1;
+        const columns = gameHeight < 360 && gameWidth >= 408 ? 2 : 1;
         const rows = Math.ceil(options.length / columns);
         const buttonWidth = Math.min(220, (gameWidth - 32 - (columns - 1) * gap) / columns);
         const menuWidth = columns * buttonWidth + (columns - 1) * gap;
@@ -62,7 +63,9 @@ export class MainMenuScene extends Scene {
         let navigating = false;
         let confirming = false;
         for (const [index, option] of options.entries()) {
-            const x = left + index % columns * (buttonWidth + gap);
+            // On short landscape screens, keep Help directly below Settings.
+            const column = option.target === 'HelpScene' ? columns - 1 : index % columns;
+            const x = left + column * (buttonWidth + gap);
             const y = top + Math.floor(index / columns) * (MENU_BUTTON_HEIGHT + gap);
             const { button, hit } = createMenuButton(this, cursor, x, y, buttonWidth, option.caption);
             button.setDepth(1000);

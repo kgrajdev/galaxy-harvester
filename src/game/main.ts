@@ -3,6 +3,7 @@ import {BootScene} from "./scenes/BootScene";
 import {MainMenuScene} from "./scenes/MainMenuScene";
 import {GameScene} from "./scenes/GameScene";
 import {SettingsScene} from "./scenes/SettingsScene";
+import { HelpScene } from "./scenes/HelpScene";
 import FleetManagementScene from "./scenes/FleetManagementScene";
 import ShipMarketplaceScene from "./scenes/ShipMarketplaceScene";
 import UIScene from "./scenes/UIScene";
@@ -25,6 +26,7 @@ const config: Types.Core.GameConfig = {
         MainMenuScene,
         GameScene,
         SettingsScene,
+        HelpScene,
         FleetManagementScene,
         ShipMarketplaceScene,
         UIScene,
