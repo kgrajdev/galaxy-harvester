@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import CursorManager from "./CursorManager";
 import ColorScheme from "../utils/color-theme";
+import { BACK_BUTTON_WIDTH, createMenuButton } from "../utils/menu-button";
 import { UI_FONT } from "../utils/typography";
 
 const HEADER_HEIGHT = 58;
@@ -56,7 +57,7 @@ export default class MenuPanel {
             this.colors.getHex('themeTertiaryLight')).setOrigin(0).setVisible(false);
 
         this.header = scene.add.container(left, 0);
-        this.button(this.header, 0, 5, 58, 'Back', onBack);
+        this.button(this.header, 0, 5, BACK_BUTTON_WIDTH, 'Back', onBack);
         this.text(this.header, panelWidth / 2, 27, title, {
             fontSize: '21px', fontStyle: 'bold'
         }).setOrigin(0.5);
@@ -102,13 +103,7 @@ export default class MenuPanel {
 
     button(parent: Phaser.GameObjects.Container, x: number, y: number, width: number,
         caption: string, callback: () => void, color = 'themeLight') {
-        const button = this.scene.add.container(x, y);
-        const hit = this.scene.add.rectangle(width / 2, 22, width, 44, this.colors.getHex('themeDark'))
-            .setStrokeStyle(1, this.colors.getHex('themeTertiary'))
-            .setInteractive();
-        button.add(hit);
-        const label = this.text(button, width / 2, 22, caption, { color: this.colors.get(color), fontStyle: 'bold' })
-            .setOrigin(0.5);
+        const { button, hit, label } = createMenuButton(this.scene, this.cursor, x, y, width, caption, color);
         parent.add(button);
 
         if (parent !== this.header && hit.input) {
@@ -122,9 +117,6 @@ export default class MenuPanel {
         }
 
         this.actions.set(hit, callback);
-        this.cursor.bindInteractive(hit);
-        hit.on('pointerover', () => hit.setStrokeStyle(1, this.colors.getHex('themePrimaryLight')));
-        hit.on('pointerout', () => hit.setStrokeStyle(1, this.colors.getHex('themeTertiary')));
         return { button, label };
     }
 

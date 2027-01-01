@@ -5,6 +5,7 @@ import CursorManager from "../systems/CursorManager";
 import SaveSystem from "../systems/SaveSystem";
 import ColorScheme from "../utils/color-theme";
 import formatMoneyNumber from "../utils/format-money-number";
+import { BACK_BUTTON_WIDTH, MENU_BUTTON_HEIGHT, createMenuButton } from "../utils/menu-button";
 import { openScene } from "../utils/helpers";
 import { fadeInScene } from "../utils/scene-switcher";
 import SoundManager from "../utils/sound-manager";
@@ -75,8 +76,8 @@ export default abstract class ShipListScene extends Phaser.Scene {
         this.thumb = this.add.rectangle(right - 3, listTop, 3, 1,
             this.colors.getHex('themeTertiaryLight')).setOrigin(0);
 
-        this.navigationButton(left, 24, 'Back', this.backScene);
-        this.balance = this.text(right, 24, '', 17).setOrigin(1, 0.5);
+        this.navigationButton(left, 27, 'Back', this.backScene, BACK_BUTTON_WIDTH);
+        this.balance = this.text(right, 27, '', 17).setOrigin(1, 0.5);
         this.status = this.text(left, 70, this.title, gameWidth < 380 ? 16 : 18).setFontStyle('bold').setOrigin(0, 0.5);
         this.createHeaderAction(right, 70);
 
@@ -113,25 +114,25 @@ export default abstract class ShipListScene extends Phaser.Scene {
         });
     }
 
-    protected navigationButton(x: number, y: number, label: string, target: string, rightAligned = false) {
-        const button = this.text(x, y, label, 16, rightAligned ? 'themePrimaryLight' : 'themeLight')
-            .setFontStyle('bold').setPadding(0, 10).setOrigin(rightAligned ? 1 : 0, 0.5);
-        this.bindAction(button, () => {
+    protected navigationButton(x: number, y: number, label: string, target: string, width: number, rightAligned = false) {
+        const { hit } = createMenuButton(this, this.cursorManager,
+            rightAligned ? x - width : x, y - MENU_BUTTON_HEIGHT / 2, width, label);
+        this.actions.set(hit, () => {
             this.navigating = true;
             if (rightAligned) this.soundManager.playClickSound();
             else this.soundManager.playClickBackSound();
             openScene(target, this);
-        }, { inList: false });
+        });
     }
 
     protected bindAction(
         button: Phaser.GameObjects.Text,
         activate: () => void,
-        { inList = true, unavailable = false }: { inList?: boolean; unavailable?: boolean } = {}
+        { unavailable = false }: { unavailable?: boolean } = {}
     ) {
         const color = button.style.color;
         button.setInteractive({ useHandCursor: false });
-        if (inList && button.input) {
+        if (button.input) {
             // Geometry masks clip rendering. Clip hit testing to the same bounds.
             const contains = button.input.hitAreaCallback;
             button.input.hitAreaCallback = (area, x, y, object) => {
@@ -160,7 +161,7 @@ export default abstract class ShipListScene extends Phaser.Scene {
         this.status.setText(this.heading);
         // Remove registrations for the old card buttons while keeping header actions.
         for (const button of this.actions.keys()) {
-            if (button.parentContainer) this.actions.delete(button);
+            if (button.parentContainer?.parentContainer === this.content) this.actions.delete(button);
         }
         this.content.removeAll(true);
         this.cursorManager.reset();

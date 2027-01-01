@@ -21,6 +21,7 @@ import {showDebugSafeZone} from "../utils/debug";
 import InfoPanelManager from "../systems/InfoPanelManager";
 import formatMoneyNumber from "../utils/format-money-number";
 import CursorManager from "../systems/CursorManager";
+import { MENU_BUTTON_HEIGHT, createMenuButton, createMenuFrame } from "../utils/menu-button";
 import {fitStationToPlayfield, getDockLayout} from "../utils/playfield-layout";
 import { getAutopilotCashPerMinute } from "../utils/harvest-economy";
 
@@ -30,13 +31,12 @@ export class GameScene extends Scene {
     saveSystem = new SaveSystem();
     cursorManager: CursorManager;
     colors = new ColorScheme();
-    menuButton!: Phaser.GameObjects.Text;
     moneyText!: Phaser.GameObjects.Text;
+    private cashFrame!: Phaser.GameObjects.Rectangle;
     private cashRateText!: Phaser.GameObjects.Text;
     private goldenMeteor!: GoldenMeteor;
     private playTime!: PlayTimeTracker;
     shipDetailText!: Phaser.GameObjects.Text;
-    fleetButton: Phaser.GameObjects.Text;
     stationPlacement!: StationPlacementSystem;
     infoPanelManager!: InfoPanelManager;
     shipManager!: ShipManager;
@@ -78,32 +78,21 @@ export class GameScene extends Scene {
         createCometField(this, gameWidth, gameHeight);
         this.renderPlanets();
 
-        // ===== MENU =====
-        this.menuButton = this.add.text(25, 25, 'Menu', {
-            fontFamily: UI_FONT,
-            align: 'center',
-            fontSize: getTextSize(this, 25, 15),
-            color: this.colors.get('themeLight')
-        })
-            .setOrigin(0, 0.5)
-            .setInteractive({ useHandCursor: false })
-            .setDepth(1000);
-        this.cursorManager.bindInteractive(this.menuButton);
-        this.menuButton
-            .on('pointerdown', () => {
+        const buttonWidth = 64;
+        const hudTop = 5;
+        const navigation = [
+            { caption: 'Menu', scene: 'MainMenuScene' },
+            { caption: 'Fleet', scene: 'FleetManagementScene' }
+        ];
+        for (const [index, item] of navigation.entries()) {
+            const y = hudTop + index * (MENU_BUTTON_HEIGHT + 6);
+            const { button, hit } = createMenuButton(this, this.cursorManager, 12, y, buttonWidth, item.caption);
+            button.setDepth(1000);
+            hit.on('pointerdown', () => {
                 this.soundManager.playClickSound();
-                openScene('MainMenuScene', this);
-            })
-            .on('pointerover', () => {
-                this.menuButton.setStyle({
-                    color: this.colors.get('themePrimaryLight')
-                });
-            })
-            .on('pointerout', () => {
-                this.menuButton.setStyle({
-                    color: this.colors.get('themeLight')
-                });
+                openScene(item.scene, this);
             });
+        }
 
         // ===== SYSTEMS =====
         this.shipRenderer = new ShipRenderer(this);
@@ -156,7 +145,11 @@ export class GameScene extends Scene {
         }
         this.shipManager.initializeShips(this.time.now);
 
-        this.moneyText = this.add.text(gameWidth/2, 25, '', {
+        const hudCenter = gameWidth / 2;
+        this.cashFrame = createMenuFrame(this, hudCenter, hudTop, 88)
+            .setOrigin(0.5, 0)
+            .setDepth(1000);
+        this.moneyText = this.add.text(hudCenter, hudTop, '', {
             fontFamily: UI_FONT,
             align: 'center',
             fontSize: getTextSize(this, 25, 15),
@@ -164,44 +157,15 @@ export class GameScene extends Scene {
         })
             .setOrigin(0.5)
             .setDepth(1000);
-        this.updateMoneyUI({
-            earned: 0,
-            balance: this.state.money
-        });
-
-        this.cashRateText = this.add.text(gameWidth / 2, this.moneyText.getBottomCenter().y + 2, '', {
+        this.cashRateText = this.add.text(hudCenter, hudTop, '', {
             fontFamily: UI_FONT,
             fontSize: getTextSize(this, 17, 12),
             color: this.colors.get('themeTertiaryLight')
         })
             .setOrigin(0.5, 0)
-            .setDepth(1000);
-
-        this.fleetButton = this.add.text(this.menuButton.x, this.menuButton.y + Math.min(50, gameHeight * 0.075), 'Fleet', {
-            fontFamily: UI_FONT,
-            align: 'center',
-            fontSize: getTextSize(this, 25, 15),
-            color: this.colors.get('themeLight')
-        })
-            .setOrigin(0, 0.5)
             .setDepth(1000)
-            .setInteractive({ useHandCursor: false });
-        this.cursorManager.bindInteractive(this.fleetButton);
-        this.fleetButton
-            .on('pointerdown', () => {
-                this.soundManager.playClickSound();
-                openScene('FleetManagementScene', this);
-            })
-            .on('pointerover', () => {
-                this.fleetButton.setStyle({
-                    color: this.colors.get('themePrimaryLight')
-                });
-            })
-            .on('pointerout', () => {
-                this.fleetButton.setStyle({
-                    color: this.colors.get('themeLight')
-                });
-            });
+            .setVisible(false);
+        this.updateMoneyUI({ earned: 0, balance: this.state.money });
 
         this.game.events.on('moneyChanged', this.updateMoneyUI, this);
         this.events.on('stationPlaced', this.onStationPlaced, this);
@@ -245,17 +209,33 @@ export class GameScene extends Scene {
             const rate = Math.floor(getAutopilotCashPerMinute(this.state));
             this.cashRateText.setText(`~$${rate.toLocaleString('en-GB')}/min`);
         }
+        this.layoutCashDisplay();
         this.game.events.emit('playfieldReady');
+    }
+
+    private layoutCashDisplay() {
+        const rateVisible = this.cashRateText.visible;
+        const rateHeight = rateVisible ? this.cashRateText.height + 2 : 0;
+        const rateWidth = rateVisible ? this.cashRateText.width : 0;
+        const contentHeight = this.moneyText.height + rateHeight;
+        const height = Math.max(MENU_BUTTON_HEIGHT, contentHeight + 12);
+        const width = Math.max(88, Math.max(this.moneyText.width, rateWidth) + 24);
+        this.cashFrame.setSize(width, height);
+
+        const top = this.cashFrame.y + (height - contentHeight) / 2;
+        this.moneyText.y = top + this.moneyText.height / 2;
+        this.cashRateText.y = top + this.moneyText.height + 2;
     }
 
     updateMoneyUI(data: { earned: number; balance: number }) {
         if (!this.moneyText || !this.moneyText.scene) return;
 
+        this.moneyText.setText(`$${formatMoneyNumber.format(data.balance)}`);
+        this.layoutCashDisplay();
+
         if (data.earned > 0) {
             this.spawnMoneyText(data.earned);
         }
-
-        this.moneyText.setText(`$${formatMoneyNumber.format(data.balance)}`);
     }
 
     renderPlanets() {
@@ -547,9 +527,9 @@ export class GameScene extends Scene {
 
     spawnMoneyText(amount: number) {
         const x = this.moneyText.x;
-        const y = this.moneyText.y + 100;
+        const endY = this.cashFrame.y + this.cashFrame.height + 14;
 
-        const text = this.add.text(x, y, `+${formatMoneyNumber.format(amount)}`, {
+        const text = this.add.text(x, endY + 60, `+${formatMoneyNumber.format(amount)}`, {
             fontFamily: UI_FONT,
             fontSize: getTextSize(this, 30, 16),
             color: this.colors.get('themeSecondaryLight')
@@ -559,7 +539,7 @@ export class GameScene extends Scene {
 
         this.tweens.add({
             targets: text,
-            y: y - 100,
+            y: endY,
             alpha: 0,
             duration: 800,
             ease: 'Cubic.easeOut',

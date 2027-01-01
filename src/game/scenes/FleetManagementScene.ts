@@ -29,8 +29,9 @@ export default class FleetManagementScene extends ShipListScene {
     }
 
     protected createHeaderAction(right: number, y: number) {
-        const label = this.scale.width < 380 ? 'Marketplace' : 'Ship Marketplace';
-        this.navigationButton(right, y, label, 'ShipMarketplaceScene', true);
+        const compact = this.scale.width < 380;
+        const label = compact ? 'Marketplace' : 'Ship Marketplace';
+        this.navigationButton(right, y, label, 'ShipMarketplaceScene', compact ? 116 : 152, true);
     }
 
     protected createCard(width: number, index: number) {

@@ -88,6 +88,40 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
         condition: (state) =>
             state.ships.some(s => s.autoPilot)
     },
+
+    {
+        id: 'scout_fan',
+        title: 'Scouting Fan',
+        description: 'Own max ships and have all of them be Scouts',
+        condition: (state) =>
+            state.ships.length === MAX_SHIPS &&
+            state.ships.every(s => s.typeId === 'scout')
+    },
+    {
+        id: 'interceptor_fan',
+        title: 'Intercepting Fan',
+        description: 'Own max ships and have all of them be Interceptors',
+        condition: (state) =>
+            state.ships.length === MAX_SHIPS &&
+            state.ships.every(s => s.typeId === 'interceptor')
+    },
+    {
+        id: 'freighter_fan',
+        title: 'Heavy Haulage Fan',
+        description: 'Own max ships and have all of them be Freighters',
+        condition: (state) =>
+            state.ships.length === MAX_SHIPS &&
+            state.ships.every(s => s.typeId === 'freighter')
+    },
+    {
+        id: 'harvester_fan',
+        title: 'Harvest Fan',
+        description: 'Own max ships and have all of them be Harvester',
+        condition: (state) =>
+            state.ships.length === MAX_SHIPS &&
+            state.ships.every(s => s.typeId === 'harvester')
+    },
+
     {
         id: 'full_automation',
         title: 'Full Automation',
